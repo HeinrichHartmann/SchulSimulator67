@@ -3,7 +3,7 @@
   "name": "Erdgeschoss – Eingangshalle",
   "floor": ",",
   "rows": [
-    "######D######D#####TT###",
+    "######D##D###D##D##TT###",
     "#P,,,,,,,,,,,,,,,,,,,,P#",
     "#,,,,,,,,,,,,,,,,,,,,,,#",
     "#X,,,,,,,,,,,,,,,,,,,,X#",
@@ -14,15 +14,82 @@
     "##A#######DD#######A####"
   ],
   "exits": [
-    { "x": 6, "y": 0, "to": "eg_mathe", "tx": 7, "ty": 8, "face": "up" },
-    { "x": 13, "y": 0, "to": "eg_lehrerzimmer", "tx": 6, "ty": 7, "face": "up" },
-    { "x": 19, "y": 0, "to": "og_flur", "tx": 19, "ty": 6, "face": "up" },
-    { "x": 20, "y": 0, "to": "og_flur", "tx": 20, "ty": 6, "face": "up" },
-    { "x": 10, "y": 8, "to": "schulhof", "tx": 12, "ty": 1, "face": "down" },
-    { "x": 11, "y": 8, "to": "schulhof", "tx": 13, "ty": 1, "face": "down" }
+    {
+      "x": 6,
+      "y": 0,
+      "to": "eg_mathe",
+      "tx": 7,
+      "ty": 8,
+      "face": "up"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "to": "eg_lehrerzimmer",
+      "tx": 6,
+      "ty": 7,
+      "face": "up"
+    },
+    {
+      "x": 19,
+      "y": 0,
+      "to": "og_flur",
+      "tx": 19,
+      "ty": 6,
+      "face": "up"
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "to": "og_flur",
+      "tx": 20,
+      "ty": 6,
+      "face": "up"
+    },
+    {
+      "x": 10,
+      "y": 8,
+      "to": "schulhof",
+      "tx": 12,
+      "ty": 1,
+      "face": "down"
+    },
+    {
+      "x": 11,
+      "y": 8,
+      "to": "schulhof",
+      "tx": 13,
+      "ty": 1,
+      "face": "down"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "to": "eg_sekretariat",
+      "tx": 6,
+      "ty": 7,
+      "face": "up"
+    },
+    {
+      "x": 16,
+      "y": 0,
+      "to": "eg_direktion",
+      "tx": 6,
+      "ty": 7,
+      "face": "up"
+    }
   ],
   "npcs": [
-    { "name": "Ben", "look": "kind2", "x": 16, "y": 4, "face": "left",
-      "lines": ["Hi! Ich bin Ben aus der 3b.", "Oben im ersten Stock ist der Kunstraum. Die Treppe ist da hinten rechts!"] }
+    {
+      "name": "Ben",
+      "look": "kind2",
+      "x": 16,
+      "y": 4,
+      "face": "left",
+      "lines": [
+        "Hi! Ich bin Ben aus der 3b.",
+        "Oben im ersten Stock ist der Kunstraum. Die Treppe ist da hinten rechts!"
+      ]
+    }
   ]
 }

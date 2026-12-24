@@ -1,4 +1,21 @@
 {
-  "start": { "map": "eg_flur", "x": 11, "y": 5, "face": "down" },
-  "maps": ["eg_flur", "eg_mathe", "eg_lehrerzimmer", "schulhof", "og_flur", "og_kunst", "og_bibliothek"]
+  "start": {
+    "map": "eg_mathe",
+    "x": 3,
+    "y": 4,
+    "face": "up",
+    "intro": "intro"
+  },
+  "maps": [
+    "eg_flur",
+    "eg_mathe",
+    "eg_lehrerzimmer",
+    "eg_sekretariat",
+    "eg_direktion",
+    "schulhof",
+    "eispalast",
+    "og_flur",
+    "og_kunst",
+    "og_bibliothek"
+  ]
 }

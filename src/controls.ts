@@ -10,11 +10,15 @@ export const controls = {
   hitsUI: (_x: number, _y: number) => false,
   /** downTime of the last pointer press the UI already handled (e.g. closing a dialogue). */
   consumedDown: -1,
+  /** set once the UI scene exists (events sent earlier would be lost) */
+  uiReady: false,
 };
 
 // Game-wide event names (on game.events).
 export const EV = {
   action: 'action', // UI -> world: player pressed action
-  dialog: 'dialog', // world -> UI: { name, lines }
+  dialog: 'dialog', // world -> UI: { name, look, node }
+  target: 'target', // world -> UI: label of what the action key would do now (or null)
+  ready: 'ui-ready', // UI -> world: UI scene is up
   room: 'room', // world -> UI: room display name
 };

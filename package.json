@@ -4,9 +4,9 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 100.107.249.31",
+    "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 100.107.249.31"
+    "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
     "phaser": "^4.3.0"

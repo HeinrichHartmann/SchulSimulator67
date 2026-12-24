@@ -1,0 +1,135 @@
+{
+  "mission": {
+    "title": "Der Eispalast",
+    "steps": [
+      { "text": "Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.", "flags": ["erlaubnis"] },
+      { "text": "Finde drei Eisblöcke: im Lehrerzimmer, im Sekretariat und bei der Direktion.", "flags": ["found_lehrerzimmer", "found_sekretariat", "found_direktion"], "need": 3 },
+      { "text": "Geh auf den Schulhof und baue mit den Eisblöcken den Eispalast.", "flags": ["palast_1", "palast_2", "palast_3"], "need": 3 },
+      { "text": "Geh in deinen Eispalast hinein!", "flags": ["palast_betreten"] }
+    ],
+    "doneText": "Geschafft! Der Eispalast steht."
+  },
+
+  "items": {
+    "eisblock": { "name": "Eisblock", "desc": "Funkelt hellblau und ist eiskalt. Perfekt zum Bauen!" }
+  },
+
+  "flavor": {
+    "R": ["Ein Regal voller Bücher und Ordner.", "Ordner, Ordner, Ordner ... und ganz viel Staub. Hatschi!", "Dicke Bücher. Keins davon sieht nach Eis aus."],
+    "t": ["Ein Tisch mit Heften und Stiften.", "Auf dem Tisch liegt ein angebissener Radiergummi. Wer macht denn sowas?", "Nur ein paar Krümel von einem Pausenbrot."],
+    "K": ["Ein großer Schreibtisch. Hier liegen Stempel und Zettel.", "Auf dem Pult steht ein Apfel. Bestimmt für die Lehrerin!"],
+    "P": ["Eine Zimmerpflanze. Sie sieht ziemlich durstig aus.", "Die Pflanze kitzelt dich an der Nase."],
+    "M": ["Die Kaffeemaschine blubbert vor sich hin."],
+    "X": ["Ein Spind. Er ist abgeschlossen.", "Hinter der Spindtür klappert etwas. Vielleicht eine Brotdose?"],
+    "B": ["Die Tafel ist vollgeschrieben."],
+    "A": ["Ein schönes Bild an der Wand."],
+    "E": ["Eine Staffelei mit einem halbfertigen Bild."],
+    "G": ["Ein großer Baum. Zum Klettern leider zu hoch.", "Im Baum zwitschert ein Vogel."],
+    "Q": ["Eine Bank. Hier kann man sich in der Pause ausruhen."],
+    "b": ["Ein Beet mit kleinen Pflänzchen. Bald gibt es hier Gemüse!"],
+    "Z": ["Ein Holzzaun."],
+    "O": ["Das Tor für das Fußballspiel."],
+    "c": ["Ein Eiskristall. Er funkelt in allen Farben!"],
+    "J": ["Ein Thron aus Eis. Brrr, ganz schön kalt!"]
+  },
+
+  "nodes": {
+    "intro": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": [
+        "Mathestunde. Frau Zahl rechnet an der Tafel und rechnet und rechnet ...",
+        "Dir ist furchtbar langweilig. Aber dann hast du eine geniale Idee: Du willst einen EISPALAST bauen!",
+        "Dafür musst du erst mal aus dem Klassenzimmer kommen. Geh zu Frau Zahl und denk dir eine gute Ausrede aus."
+      ]
+    },
+
+    "zahl_start": {
+      "lines": ["Na, was gibt es? Wir rechnen gerade. Was möchtest du?"],
+      "choices": [
+        { "text": "Ich muss ganz dringend aufs Klo!", "next": "zahl_klo" },
+        { "text": "Ich habe meine Hausaufgaben im Spind vergessen.", "next": "zahl_hausi" },
+        { "text": "Mir ist langweilig.", "next": "zahl_langweilig" }
+      ]
+    },
+    "zahl_klo": { "lines": ["Na gut, dann geh schnell aufs Klo. Aber komm bald wieder!"], "set": ["erlaubnis"] },
+    "zahl_hausi": { "lines": ["Die holst du am besten gleich, bevor du sie noch einmal vergisst. Aber beeil dich!"], "set": ["erlaubnis"] },
+    "zahl_langweilig": {
+      "lines": ["Langweilig? Mathe ist nie langweilig! Setz dich wieder hin und rechne weiter.", "Vielleicht fällt dir ja noch eine bessere Ausrede ein ..."]
+    },
+    "zahl_los": { "lines": ["Du darfst raus. Aber trödel nicht!"] },
+    "zahl_danach": { "lines": ["Da bist du ja wieder! Warum hast du Schnee auf der Mütze?", "Mitten im Schuljahr? Merkwürdig ..."] },
+
+    "lz_kaffee": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": [
+        "Die Kaffeemaschine brummt. Hinter ihr steht eine kleine Kühlbox.",
+        "Du machst sie auf ... und da liegt etwas Funkelndes: ein Eisblock!",
+        "Du steckst ihn in deinen Rucksack."
+      ],
+      "set": ["found_lehrerzimmer"],
+      "give": { "eisblock": 1 }
+    },
+    "lz_leer": { "who": { "name": "Du", "look": "spieler" }, "lines": ["Nur noch Kaffeeduft. Hier ist nichts mehr zu holen."] },
+
+    "sek_pult": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": [
+        "Ein Schreibtisch mit vielen Schubladen. Du ziehst die unterste auf.",
+        "Kalte Luft weht dir entgegen! Ganz hinten liegt ein Eisblock zwischen den Stempeln.",
+        "Du steckst ihn in deinen Rucksack."
+      ],
+      "set": ["found_sekretariat"],
+      "give": { "eisblock": 1 }
+    },
+    "sek_leer": { "who": { "name": "Du", "look": "spieler" }, "lines": ["Die Schubladen sind leer. Hier ist nichts mehr zu holen."] },
+
+    "dir_regal": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": [
+        "Im Regal der Direktion stehen Pokale und Urkunden.",
+        "Ganz oben, hinter dem größten Pokal, schimmert es bläulich: ein Eisblock!",
+        "Du steckst ihn in deinen Rucksack."
+      ],
+      "set": ["found_direktion"],
+      "give": { "eisblock": 1 }
+    },
+    "dir_leer": { "who": { "name": "Du", "look": "spieler" }, "lines": ["Nur Pokale und Urkunden. Hier ist nichts mehr zu holen."] },
+
+    "bau_kein": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": ["Hier auf der Wiese soll dein Eispalast entstehen!", "Dafür brauchst du Eisblöcke. Such sie in den Räumen im Schulhaus."]
+    },
+    "bau_1": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": ["Du legst den ersten Eisblock ins Gras.", "Knirsch! Der Boden friert fest und der untere Teil des Palasts wächst aus dem Boden."],
+      "take": { "eisblock": 1 },
+      "set": ["palast_1"]
+    },
+    "bau_2": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": ["Du setzt den nächsten Eisblock obendrauf.", "Wow, schon wachsen die Mauern und die ersten Fenster!"],
+      "take": { "eisblock": 1 },
+      "set": ["palast_2"]
+    },
+    "bau_3": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": ["Du legst den letzten Eisblock oben auf die Mauer.", "Es glitzert und funkelt: Türme, ein Tor und eine Fahne! Der Eispalast ist fertig!", "Geh durch das Tor und sieh dir deinen Palast an."],
+      "take": { "eisblock": 1 },
+      "set": ["palast_3"]
+    },
+
+    "palast_willkommen": {
+      "who": { "name": "Du", "look": "spieler" },
+      "lines": ["Wahnsinn! Alles glitzert und funkelt. Das ist dein eigener Eispalast!"],
+      "set": ["palast_betreten"],
+      "next": "palast_flocke"
+    },
+    "palast_flocke": {
+      "who": { "name": "Flocke", "look": "schneemann" },
+      "lines": ["Willkommen im Eispalast! Ich bin Flocke, der Schneemann. Ich habe schon auf dich gewartet.", "Du hast drei Eisblöcke gefunden und alles selbst gebaut. Das war richtig klug von dir!", "Mission geschafft! Bald warten neue Abenteuer auf dich."]
+    },
+    "flocke_hallo": {
+      "lines": ["Brrr, ist das schön kalt hier! Fühl dich wie zu Hause.", "Dein Palast ist der schönste weit und breit."]
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { TILE_BY_CHAR, type Dir } from './art';
+import type { Cond, TalkRule } from './story';
 
 // Content format (public/maps/*.json). See docs/prototype-notes.md.
 
@@ -10,6 +11,8 @@ export interface Exit {
   tx: number;
   ty: number;
   face?: Dir;
+  /** exit only works while this condition holds */
+  if?: Cond;
 }
 
 export interface NpcDef {
@@ -18,7 +21,25 @@ export interface NpcDef {
   x: number;
   y: number;
   face?: Dir;
-  lines: string[];
+  /** plain lines, or story rules (first matching rule wins) */
+  lines?: string[];
+  talk?: TalkRule[];
+}
+
+/** A spot on an object tile that can be examined (story dialogue). */
+export interface ThingDef {
+  x: number;
+  y: number;
+  talk: TalkRule[];
+}
+
+/** Building site on the meadow: footprint x,y,w,h; the door tile is walkable once built. */
+export interface SiteDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  door: { x: number; y: number };
 }
 
 export interface MapDef {
@@ -30,10 +51,14 @@ export interface MapDef {
   rows: string[];
   exits: Exit[];
   npcs: NpcDef[];
+  things?: ThingDef[];
+  site?: SiteDef;
+  /** dialogue played when entering the room */
+  enter?: TalkRule[];
 }
 
 export interface WorldDef {
-  start: { map: string; x: number; y: number; face?: Dir };
+  start: { map: string; x: number; y: number; face?: Dir; intro?: string };
   maps: string[];
 }
 

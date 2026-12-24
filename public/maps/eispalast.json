@@ -1,0 +1,49 @@
+{
+  "id": "eispalast",
+  "name": "Der Eispalast",
+  "floor": "i",
+  "rows": [
+    "IIIIIIIIIIIIII",
+    "IciiiiJiiiiicI",
+    "IiiiiiiiiiiiiI",
+    "IiciiiiiiiiciI",
+    "IiiiiiiiiiiiiI",
+    "IiciiiiiiiiciI",
+    "IiiiiiiiiiiiiI",
+    "IIIIIIjIIIIIII"
+  ],
+  "exits": [
+    {
+      "x": 6,
+      "y": 7,
+      "to": "schulhof",
+      "tx": 12,
+      "ty": 17,
+      "face": "down"
+    }
+  ],
+  "enter": [
+    {
+      "if": {
+        "not": [
+          "palast_betreten"
+        ]
+      },
+      "node": "palast_willkommen"
+    }
+  ],
+  "npcs": [
+    {
+      "name": "Flocke",
+      "look": "schneemann",
+      "x": 6,
+      "y": 3,
+      "face": "down",
+      "talk": [
+        {
+          "node": "flocke_hallo"
+        }
+      ]
+    }
+  ]
+}

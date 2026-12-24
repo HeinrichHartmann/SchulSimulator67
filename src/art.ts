@@ -273,6 +273,43 @@ export const TILES: TileDef[] = [
       r(c, x + 1, y, 1, 1, C.yellow);
     }
   } },
+
+  // ---- ice palace ----
+  { ch: 'i', name: 'Eisboden', solid: false, kind: 'ground', draw: (c) => {
+    r(c, 0, 0, 16, 16, '#d7f4fc');
+    r(c, 0, 0, 16, 1, '#ffffff'); r(c, 0, 8, 16, 1, '#c3ebf6');
+    r(c, 7, 0, 1, 8, '#c3ebf6'); r(c, 15, 8, 1, 8, '#c3ebf6');
+    for (let i = 0; i < 5; i++) r(c, 2 + i, 12 - i, 1, 1, '#ffffff');
+    speckle(c, 6, ['#ffffff', '#b3e3f2']);
+  } },
+  { ch: 'I', name: 'Eiswand', solid: true, kind: 'ground', draw: (c) => {
+    r(c, 0, 0, 16, 16, '#9ad8ee');
+    r(c, 0, 0, 16, 4, '#4f86b8'); r(c, 0, 1, 16, 1, '#8fb7de'); r(c, 0, 3, 16, 1, C.ink);
+    for (const y of [4, 10]) r(c, 0, y, 16, 1, '#6fb7da');
+    r(c, 7, 4, 1, 6, '#6fb7da'); r(c, 3, 10, 1, 5, '#6fb7da'); r(c, 12, 10, 1, 5, '#6fb7da');
+    r(c, 1, 5, 4, 1, '#e8fbff'); r(c, 9, 5, 3, 1, '#e8fbff'); r(c, 5, 11, 4, 1, '#e8fbff');
+    r(c, 0, 15, 16, 1, '#343452');
+  } },
+  { ch: 'j', name: 'Eistor', solid: false, kind: 'ground', draw: (c) => {
+    r(c, 0, 0, 16, 16, '#d7f4fc');
+    r(c, 2, 0, 12, 16, '#fff3b0'); r(c, 4, 0, 8, 16, '#ffe98a');
+    r(c, 0, 0, 2, 16, '#9ad8ee'); r(c, 14, 0, 2, 16, '#9ad8ee');
+  } },
+  { ch: 'c', name: 'Eiskristall', solid: true, kind: 'object', draw: (c) => {
+    pixels(c, [
+      '.......bb.......', '......blwb......', '.....blwwwb.....', '.....blwwcb.....',
+      '..bb.blwccdb.bb.', '.blwb.blcddb.blb', '.blwwbblcddbblwb', '.blwcdblcdddblwb',
+      '..blcdbblcdbbcdb', '..bbcdddbbbddbb.', '...bbccddddcbb..', '....bbbbbbbbb...',
+    ], { b: '#4f86b8', l: '#e8fbff', w: '#ffffff', c: '#9ad8ee', d: '#6fb7da' }, 0, 2);
+    r(c, 2, 14, 12, 1, 'rgba(43,33,53,0.18)');
+  } },
+  { ch: 'J', name: 'Eisthron', solid: true, kind: 'object', draw: (c) => {
+    r(c, 2, 0, 12, 12, '#4f86b8'); r(c, 3, 1, 10, 10, '#9ad8ee');
+    r(c, 4, 2, 8, 1, '#e8fbff'); r(c, 3, 1, 1, 9, '#e8fbff');
+    r(c, 0, 8, 16, 6, '#4f86b8'); r(c, 1, 9, 14, 4, '#bfeaf7'); r(c, 1, 9, 14, 1, '#ffffff');
+    r(c, 6, 3, 4, 4, '#e0524a'); r(c, 7, 4, 2, 2, '#f2c94c');
+    r(c, 1, 14, 14, 1, '#343452');
+  } },
 ];
 
 export const TILE_BY_CHAR = new Map(TILES.map((t, i) => [t.ch, { ...t, index: i }]));
@@ -315,6 +352,7 @@ export const LOOKS: Record<string, Look> = {
   hausmeister: { skin: '#f0c49b', hair: '#9a9a9a', shirt: '#3c6fb4', pants: '#2f4f7f', bald: true },
   kind1: { skin: '#8d5a3b', hair: '#1f1a18', shirt: C.yellow, pants: '#2f6b3a', long: true },
   kind2: { skin: '#f6d2b0', hair: '#e8c560', shirt: C.leaf, pants: '#5a4a8a' },
+  schneemann: { skin: '#f6fcff', hair: '#bfe3f2', shirt: '#e0524a', pants: '#e3f4fb', bald: true },
   bibliothekarin: { skin: '#c98d62', hair: '#ececec', shirt: '#b04a6a', pants: '#3b3b4f', long: true, glasses: true },
 };
 
@@ -402,4 +440,107 @@ export function makeCharacters(scene: Phaser.Scene) {
     });
   });
   tex.refresh();
+}
+
+// ---------------- items and the ice palace ----------------
+
+/** Item icons, one 16x16 frame per item id (see story JSON `items`). */
+export function makeItems(scene: Phaser.Scene) {
+  if (scene.textures.exists('items')) return;
+  const ids = ['eisblock'];
+  const tex = scene.textures.createCanvas('items', TILE * ids.length, TILE)!;
+  const c = tex.getContext();
+  ids.forEach((id, i) => {
+    c.save();
+    c.translate(i * TILE, 0);
+    if (id === 'eisblock') {
+      r(c, 2, 4, 12, 11, '#2b2135');
+      r(c, 3, 3, 10, 12, '#2b2135');
+      r(c, 3, 4, 10, 10, '#9ad8ee');
+      r(c, 3, 4, 10, 2, '#e8fbff');
+      r(c, 3, 4, 2, 9, '#cdf1fa');
+      r(c, 10, 8, 3, 5, '#6fb7da');
+      r(c, 6, 8, 2, 2, '#ffffff');
+      r(c, 11, 1, 1, 3, '#ffffff'); r(c, 10, 2, 3, 1, '#ffffff');
+    }
+    c.restore();
+    tex.add(id, 0, i * TILE, 0, TILE, TILE);
+  });
+  tex.refresh();
+}
+
+const ICE = { hi: '#ffffff', l: '#e8fbff', m: '#bfeaf7', d: '#8fd2ea', dd: '#5fa8d0', line: '#3d6fa0' };
+
+/** Ice brick wall block spanning [x, x+w) x [y, y+h) in pixels. */
+function iceWall(c: Ctx, x: number, y: number, w: number, h: number) {
+  r(c, x, y, w, h, ICE.m);
+  r(c, x, y, w, 2, ICE.hi);
+  for (let row = 0, yy = y + 2; yy < y + h; row++, yy += 8) {
+    r(c, x, yy + 6 > y + h ? y + h - 1 : yy + 6, w, 1, ICE.dd);
+    for (let xx = x + (row % 2 ? 4 : 0); xx < x + w; xx += 8) r(c, xx, yy, 1, Math.min(6, y + h - yy), ICE.dd);
+    for (let xx = x + 1 + (row % 2 ? 4 : 0); xx < x + w; xx += 8) r(c, xx, yy + 1, 3, 1, ICE.l);
+  }
+  r(c, x, y + h - 2, w, 2, ICE.d);
+  r(c, x, y, 1, h, ICE.l);
+  r(c, x + w - 1, y, 1, h, ICE.dd);
+}
+
+function iceTower(c: Ctx, x: number, top: number) {
+  iceWall(c, x, top + 12, 16, 64 - top - 12);
+  r(c, x - 1, top + 10, 18, 3, ICE.line); r(c, x, top + 11, 16, 1, ICE.hi);
+  for (let i = 0; i < 9; i++) r(c, x + 8 - i, top + 10 - i * 1, i * 2, 1, i % 2 ? '#5fa8d0' : '#7fc1e0');
+  r(c, x + 7, top, 2, 4, ICE.line);
+  r(c, x + 9, top, 4, 3, '#e0524a');
+  r(c, x + 5, top + 22, 6, 8, ICE.line); r(c, x + 6, top + 23, 4, 6, '#6fa0e8'); r(c, x + 6, top + 23, 4, 1, '#bcd6ff');
+}
+
+/** Palace textures 'palast0'..'palast3', 5x4 tiles (80x64). Stage 0 is just the building site. */
+export function makePalace(scene: Phaser.Scene) {
+  for (let stage = 0; stage <= 3; stage++) {
+    const key = `palast${stage}`;
+    if (scene.textures.exists(key)) continue;
+    const tex = scene.textures.createCanvas(key, 80, 64)!;
+    const c = tex.getContext();
+    if (stage === 0) {
+      c.fillStyle = 'rgba(190,234,247,0.55)';
+      c.fillRect(2, 2, 76, 60);
+      c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.setLineDash([6, 4]);
+      c.strokeRect(3, 3, 74, 58);
+      c.setLineDash([]);
+      // big snowflake in the middle
+      c.strokeStyle = '#5fa8d0'; c.lineWidth = 2;
+      for (let a = 0; a < 6; a++) {
+        const ang = (a * Math.PI) / 3;
+        c.beginPath(); c.moveTo(40, 32); c.lineTo(40 + Math.cos(ang) * 14, 32 + Math.sin(ang) * 14); c.stroke();
+        c.beginPath(); c.moveTo(40 + Math.cos(ang) * 8, 32 + Math.sin(ang) * 8);
+        c.lineTo(40 + Math.cos(ang + 0.6) * 12, 32 + Math.sin(ang + 0.6) * 12); c.stroke();
+      }
+      for (const [x, y] of [[12, 12], [64, 14], [14, 50], [66, 48]]) { r(c, x, y, 1, 5, '#ffffff'); r(c, x - 2, y + 2, 5, 1, '#ffffff'); }
+    }
+    if (stage >= 1) {
+      iceWall(c, 4, stage === 1 ? 36 : 20, 72, stage === 1 ? 28 : 44);
+      if (stage === 1) {
+        for (let x = 4; x < 76; x += 12) { r(c, x, 33, 8, 3, ICE.hi); r(c, x, 35, 8, 1, ICE.d); }
+      }
+    }
+    if (stage >= 2) {
+      for (let x = 4; x < 76; x += 12) { r(c, x, 15, 8, 5, ICE.m); r(c, x, 15, 8, 1, ICE.hi); r(c, x + 7, 15, 1, 5, ICE.dd); }
+      for (const x of [18, 54]) {
+        r(c, x - 1, 28, 12, 12, ICE.line); r(c, x, 29, 10, 10, '#6fa0e8'); r(c, x, 29, 10, 3, '#bcd6ff');
+        r(c, x + 4, 29, 2, 10, ICE.line); r(c, x, 33, 10, 1, ICE.line);
+      }
+    }
+    if (stage >= 3) {
+      iceTower(c, 0, 0);
+      iceTower(c, 64, 0);
+      // central gate (door tile = x 32..48)
+      r(c, 30, 40, 20, 24, ICE.line);
+      r(c, 32, 44, 16, 20, '#ffe98a'); r(c, 34, 42, 12, 4, '#ffe98a'); r(c, 36, 40, 8, 3, ICE.line);
+      r(c, 34, 44, 12, 20, '#fff3b0');
+      r(c, 36, 38, 8, 2, ICE.hi);
+      // flag
+      r(c, 39, 6, 2, 16, ICE.line); r(c, 41, 6, 9, 6, '#e0524a'); r(c, 41, 6, 9, 1, '#ff8a80');
+    }
+    tex.refresh();
+  }
 }
