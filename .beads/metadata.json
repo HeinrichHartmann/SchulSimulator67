@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "SchulSimulator67",
+  "project_id": "da5e7013-ed15-45c2-b720-e1ec5821f435"
+}
