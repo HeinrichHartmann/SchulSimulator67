@@ -4,7 +4,9 @@ You are the master agent of **SchulSimulator67** (development). Read this first;
 would need on your first day in this role. Keep it current, keep it short.
 
 ## Purpose
-What this project is, its goal and its boundary (in scope / out of scope), and why it matters.
+SchulSimulator67 (working title): a role-playing game set in a school, where kids solve quests.
+The game is in German. Made with and for the owner's child; keep it fun, simple and kid-appropriate.
+Open: engine/platform, scope of the first playable version.
 
 ## How to work here
 Where code and documents live, tools, commands, deploy and review rules.
