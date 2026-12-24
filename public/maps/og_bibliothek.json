@@ -1,0 +1,26 @@
+{
+  "id": "og_bibliothek",
+  "name": "Bibliothek",
+  "floor": "_",
+  "rows": [
+    "##W##W##W##W##",
+    "#RRRR_RRRR_RR#",
+    "#____________#",
+    "#_RR_RR_RR___#",
+    "#____________#",
+    "#_RR_RR_RR_P_#",
+    "#____________#",
+    "#_tt___K_____#",
+    "#P_hh_______P#",
+    "##########D###"
+  ],
+  "exits": [
+    { "x": 10, "y": 9, "to": "og_flur", "tx": 14, "ty": 1, "face": "down" }
+  ],
+  "npcs": [
+    { "name": "Frau Seite", "look": "bibliothekarin", "x": 8, "y": 7, "face": "down",
+      "lines": ["Pssst! In der Bibliothek ist es leise.", "Hier gibt es Bücher über Dinosaurier, Piraten und den Weltraum.", "Komm bald wieder, dann kannst du dir eins ausleihen."] },
+    { "name": "Ben", "look": "kind2", "x": 4, "y": 6, "face": "up",
+      "lines": ["Ich suche ein Buch über Drachen. Hast du eins gesehen?"] }
+  ]
+}

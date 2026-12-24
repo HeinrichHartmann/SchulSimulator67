@@ -1,0 +1,4 @@
+{
+  "start": { "map": "eg_flur", "x": 11, "y": 5, "face": "down" },
+  "maps": ["eg_flur", "eg_mathe", "eg_lehrerzimmer", "schulhof", "og_flur", "og_kunst", "og_bibliothek"]
+}

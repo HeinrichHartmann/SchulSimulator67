@@ -1,0 +1,26 @@
+{
+  "id": "eg_mathe",
+  "name": "Klassenzimmer Mathe",
+  "floor": ".",
+  "rows": [
+    "##W##BBBB##W##",
+    "#P....K.....P#",
+    "#............#",
+    "#.tt.tt.tt.tt#",
+    "#.hh.hh.hh.hh#",
+    "#............#",
+    "#.tt.tt.tt.tt#",
+    "#.hh.hh.hh.hh#",
+    "#R..........R#",
+    "#######D######"
+  ],
+  "exits": [
+    { "x": 7, "y": 9, "to": "eg_flur", "tx": 6, "ty": 1, "face": "down" }
+  ],
+  "npcs": [
+    { "name": "Frau Zahl", "look": "lehrerin", "x": 8, "y": 1, "face": "down",
+      "lines": ["Guten Morgen! Ich bin Frau Zahl, eure Mathelehrerin.", "Weißt du, was 7 plus 5 ist? Genau, 12!", "Bald gibt es hier Rechenrätsel für dich."] },
+    { "name": "Mia", "look": "kind1", "x": 11, "y": 5, "face": "left",
+      "lines": ["Ich mag Mathe! Aber am liebsten mag ich die Pause.", "Hast du schon den Schulgarten gesehen?"] }
+  ]
+}

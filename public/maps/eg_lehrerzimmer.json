@@ -1,0 +1,23 @@
+{
+  "id": "eg_lehrerzimmer",
+  "name": "Lehrerzimmer",
+  "floor": "_",
+  "rows": [
+    "##W######W##",
+    "#R_RR___M_P#",
+    "#__________#",
+    "#__tttt____#",
+    "#__tttt__Q_#",
+    "#__hhhh____#",
+    "#__________#",
+    "#P________P#",
+    "######D#####"
+  ],
+  "exits": [
+    { "x": 6, "y": 8, "to": "eg_flur", "tx": 13, "ty": 1, "face": "down" }
+  ],
+  "npcs": [
+    { "name": "Herr Kreide", "look": "lehrer", "x": 8, "y": 2, "face": "down",
+      "lines": ["Oh, hallo! Eigentlich dürfen Kinder nicht ins Lehrerzimmer.", "Aber weil du so nett fragst: Ich trinke nur schnell meinen Kaffee.", "Ab mit dir in die Pause!"] }
+  ]
+}
