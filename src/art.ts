@@ -11,18 +11,18 @@ type Ctx = CanvasRenderingContext2D;
 // Shared palette so everything looks coherent.
 const C = {
   ink: '#2b2135',
-  woodL: '#d39a5f', woodM: '#b97f48', woodD: '#8c5a32', woodDD: '#5e3b22',
-  tileL: '#e3ded2', tileD: '#cbc4b3', grout: '#b0a894',
+  woodL: '#f6c47e', woodM: '#db8b51', woodD: '#a25843', woodDD: '#603948',
+  tileL: '#fff1cf', tileD: '#f6e5c4', grout: '#e5ceae',
   carpet: '#5f84b0', carpetD: '#4f7099', carpetL: '#7a9cc4',
-  wall: '#efe4c8', wallD: '#d6c7a2', wallCap: '#7d6450',
-  grass: '#72c04c', grassD: '#5aa23a', grassL: '#93d468',
+  wall: '#ffedbd', wallD: '#ebbf90', wallCap: '#435173',
+  grass: '#91d675', grassD: '#76c475', grassL: '#c6ec86',
   asphalt: '#a3a1a6', asphaltD: '#8d8b92', asphaltL: '#b8b6bb',
   turf: '#4fae4c', turfD: '#459c43', line: '#f3f3ec',
   glass: '#9fd8f0', glassL: '#d4f1fb',
   board: '#2f5e47', boardL: '#3c7259', chalk: '#e8f0e8',
   metal: '#7f97ad', metalD: '#64798d', metalL: '#a5bacb',
   soil: '#7a4f30', soilD: '#5f3a22',
-  leaf: '#3f9a45', leafD: '#2c7535', leafL: '#66c06a',
+  leaf: '#39a774', leafD: '#22655e', leafL: '#9bdf68',
   pot: '#c8643c', stone: '#9b9aa3', stoneL: '#c3c2c9', stoneD: '#77767f',
   red: '#e0524a', yellow: '#f2c94c', blue: '#4f8fdc', purple: '#9b6ad6', orange: '#f08a3c', pink: '#f29ac1',
 };
@@ -39,12 +39,22 @@ const speckle = (c: Ctx, n: number, cols: string[]) => {
   for (let i = 0; i < n; i++) r(c, Math.floor(rnd() * 16), Math.floor(rnd() * 16), 1, 1, cols[i % cols.length]);
 };
 
+function pixels(c: Ctx, rows: string[], palette: Record<string, string>, x = 0, y = 0) {
+  rows.forEach((row, j) => [...row].forEach((key, i) => {
+    if (palette[key]) r(c, x + i, y + j, 1, 1, palette[key]);
+  }));
+}
+
 function wallBase(c: Ctx) {
   r(c, 0, 0, 16, 16, C.wall);
-  r(c, 0, 0, 16, 3, C.wallCap);
-  r(c, 0, 3, 16, 1, C.wallD);
-  r(c, 0, 13, 16, 3, C.woodD);
-  r(c, 0, 13, 16, 1, C.woodDD);
+  r(c, 0, 0, 16, 4, C.wallCap);
+  r(c, 0, 1, 16, 1, '#7483a0');
+  r(c, 0, 3, 16, 1, C.ink);
+  r(c, 0, 4, 16, 1, C.wallD);
+  r(c, 0, 11, 16, 5, '#40787e');
+  r(c, 0, 11, 16, 1, '#78c9b6');
+  for (let x = 0; x < 16; x += 4) r(c, x, 12, 3, 2, '#559d97');
+  r(c, 0, 15, 16, 1, '#343452');
 }
 
 function stairs(c: Ctx, up: boolean) {
@@ -74,15 +84,21 @@ export interface TileDef {
 export const TILES: TileDef[] = [
   { ch: '.', name: 'Holzboden', solid: false, kind: 'ground', draw: (c) => {
     r(c, 0, 0, 16, 16, C.woodL);
-    for (let y = 0; y < 16; y += 4) {
-      r(c, 0, y + 3, 16, 1, C.woodM);
-      r(c, (y * 5) % 16, y, 1, 3, C.woodM);
+    for (let y = 0; y < 16; y += 8) {
+      r(c, 0, y, 16, 1, '#ffe09b');
+      r(c, 0, y + 7, 16, 1, '#db9b64');
+      r(c, y, y, 1, 7, '#db9b64');
+      r(c, y + 2, y + 2, 5, 1, '#ffd591');
+      r(c, 11 - y, y + 5, 3, 1, '#ecae72');
     }
-    speckle(c, 6, [C.woodM]);
   } },
   { ch: ',', name: 'Fliesen', solid: false, kind: 'ground', draw: (c) => {
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) r(c, x * 8, y * 8, 8, 8, (x + y) % 2 ? C.tileD : C.tileL);
-    r(c, 0, 0, 16, 1, C.grout); r(c, 0, 0, 1, 16, C.grout);
+    r(c, 0, 0, 16, 16, C.grout);
+    r(c, 0, 0, 15, 15, '#fff8dd');
+    r(c, 1, 1, 14, 14, C.tileL);
+    r(c, 1, 14, 14, 1, C.tileD);
+    r(c, 14, 1, 1, 13, C.tileD);
+    for (const x of [0, 14]) for (const y of [0, 14]) r(c, x, y, 2, 2, C.grout);
   } },
   { ch: '_', name: 'Teppich', solid: false, kind: 'ground', draw: (c) => {
     r(c, 0, 0, 16, 16, C.carpet);
@@ -117,10 +133,13 @@ export const TILES: TileDef[] = [
   } },
   { ch: 'W', name: 'Fenster', solid: true, kind: 'ground', draw: (c) => {
     wallBase(c);
-    r(c, 2, 4, 12, 8, C.woodDD);
-    r(c, 3, 5, 10, 6, C.glass);
-    r(c, 7, 5, 2, 6, C.woodDD);
-    r(c, 4, 6, 2, 2, C.glassL); r(c, 10, 6, 1, 3, C.glassL);
+    r(c, 1, 3, 14, 10, C.wallCap);
+    for (const x of [2, 9]) {
+      r(c, x, 4, 5, 7, '#62bde6');
+      r(c, x, 7, 5, 4, C.glass);
+      for (let i = 0; i < 4; i++) r(c, x + i, 8 - i, 2, 1, C.glassL);
+    }
+    r(c, 0, 12, 16, 1, '#fffbdf');
   } },
   { ch: 'A', name: 'Bild', solid: true, kind: 'ground', draw: (c) => {
     wallBase(c);
@@ -134,32 +153,41 @@ export const TILES: TileDef[] = [
     r(c, 0, 5, 16, 7, C.board);
     r(c, 0, 11, 16, 1, C.boardL);
     r(c, 0, 12, 16, 1, C.woodDD);
-    for (let i = 0; i < 5; i++) r(c, 1 + Math.floor(rnd() * 12), 6 + Math.floor(rnd() * 4), 1 + Math.floor(rnd() * 3), 1, C.chalk);
+    r(c, 1, 12, 3, 1, C.chalk);
   } },
   { ch: 'D', name: 'Tür', solid: false, kind: 'ground', draw: (c) => {
     r(c, 0, 0, 16, 16, C.woodDD);
-    r(c, 2, 1, 12, 15, C.woodM);
-    r(c, 3, 2, 10, 5, C.woodL);
-    r(c, 3, 9, 10, 6, C.woodL);
-    r(c, 5, 3, 6, 3, C.glass);
-    r(c, 11, 9, 2, 2, C.yellow);
+    r(c, 1, 1, 14, 15, C.woodL);
+    r(c, 2, 2, 12, 14, C.woodD);
+    r(c, 3, 3, 10, 12, C.woodM);
+    r(c, 4, 4, 8, 5, C.woodDD);
+    r(c, 5, 5, 6, 3, C.glass);
+    for (let i = 0; i < 3; i++) r(c, 5 + i, 7 - i, 2, 1, C.glassL);
+    r(c, 4, 11, 6, 3, C.woodD);
+    r(c, 5, 12, 4, 2, '#ec9d58');
+    r(c, 11, 10, 2, 3, C.woodDD);
+    r(c, 10, 10, 2, 2, '#ffea75');
   } },
   { ch: 'T', name: 'Treppe hoch', solid: false, kind: 'ground', draw: (c) => stairs(c, true) },
   { ch: 'V', name: 'Treppe runter', solid: false, kind: 'ground', draw: (c) => stairs(c, false) },
 
   // ---- objects (transparent background, ground comes from neighbours) ----
   { ch: 't', name: 'Schultisch', solid: true, kind: 'object', draw: (c) => {
-    r(c, 0, 2, 16, 9, C.woodL);
-    r(c, 0, 2, 16, 1, C.woodM);
-    r(c, 0, 11, 16, 2, C.woodD);
-    r(c, 1, 13, 2, 2, C.metalD); r(c, 13, 13, 2, 2, C.metalD);
-    r(c, 4, 5, 5, 4, '#fdf6e3'); r(c, 5, 6, 3, 1, C.metalD); r(c, 10, 6, 4, 1, C.red);
+    r(c, 0, 1, 16, 12, C.woodDD);
+    r(c, 1, 2, 14, 9, C.woodL);
+    r(c, 1, 2, 14, 1, '#ffeca3');
+    r(c, 1, 11, 14, 1, C.woodD);
+    for (const x of [1, 13]) r(c, x, 13, 2, 2, C.wallCap);
+    r(c, 3, 4, 6, 6, C.blue); r(c, 4, 4, 5, 5, '#fffdeb');
+    for (const y of [5, 7]) r(c, 5, y, 3, 1, C.metalL);
+    r(c, 11, 5, 1, 4, C.red); r(c, 11, 9, 1, 1, C.ink);
   } },
   { ch: 'h', name: 'Stuhl', solid: false, kind: 'object', draw: (c) => {
-    r(c, 4, 3, 8, 7, C.blue);
-    r(c, 4, 3, 8, 1, C.metalL);
-    r(c, 3, 10, 10, 3, C.metalD);
-    r(c, 4, 13, 1, 2, C.metalD); r(c, 11, 13, 1, 2, C.metalD);
+    pixels(c, [
+      '.dddddddd.', '.dlllllld.', '.dbbbbbbd.', '.dbbbbbbd.', '.dddddddd.',
+      '.d......d.', 'dddddddddd', 'dllbbbbbbd', 'dbbbbbbbbd', 'dddddddddd',
+      '.d......d.', '.d......d.',
+    ], { d:C.wallCap, l:'#8ed3ed', b:C.blue }, 3, 3);
   } },
   { ch: 'K', name: 'Lehrerpult', solid: true, kind: 'object', draw: (c) => {
     r(c, 0, 1, 16, 11, C.woodD);
@@ -182,9 +210,12 @@ export const TILES: TileDef[] = [
     }
   } },
   { ch: 'P', name: 'Pflanze', solid: true, kind: 'object', draw: (c) => {
-    r(c, 5, 10, 6, 5, C.pot); r(c, 4, 10, 8, 1, '#a44e2c');
-    r(c, 3, 3, 10, 7, C.leaf); r(c, 5, 1, 6, 3, C.leaf);
-    r(c, 4, 4, 2, 2, C.leafL); r(c, 8, 2, 2, 2, C.leafL); r(c, 9, 7, 3, 2, C.leafD);
+    pixels(c, [
+      '......dd.....','.....dlgd....','.ddd.dlggd...','.dllgdggdddd.',
+      '..dlggdgdlggd','...ddggdlggd.','..dllgddgdd..','.dlggdgdlggd.',
+      '.dggddgd.dgd.','..dkkkkkkkd..','...khooook...','....kccck....',
+      '....khock....','....koock....','.....kkk.....',
+    ], { d:C.leafD, g:C.leaf, l:C.leafL, k:C.woodDD, h:'#ffce85', o:'#ff9055', c:C.pot }, 1);
   } },
   { ch: 'G', name: 'Baum', solid: true, kind: 'object', draw: (c) => {
     r(c, 1, 2, 14, 11, C.leafD); r(c, 3, 0, 10, 15, C.leafD);
@@ -199,12 +230,15 @@ export const TILES: TileDef[] = [
     for (let i = 0; i < 4; i++) { const x = 3 + i * 3, y = 4 + (i % 2) * 6; r(c, x, y, 1, 2, C.leafL); r(c, x - 1, y, 1, 1, C.leaf); r(c, x + 1, y, 1, 1, C.leaf); }
   } },
   { ch: 'X', name: 'Spind', solid: true, kind: 'object', draw: (c) => {
-    r(c, 1, 0, 14, 16, C.metal);
-    r(c, 1, 0, 14, 1, C.metalL);
-    r(c, 8, 0, 1, 16, C.metalD);
-    for (let y = 2; y < 6; y += 2) { r(c, 3, y, 3, 1, C.metalD); r(c, 10, y, 3, 1, C.metalD); }
-    r(c, 6, 8, 1, 3, C.ink); r(c, 10, 8, 1, 3, C.ink);
-    r(c, 1, 15, 14, 1, C.metalD);
+    r(c, 1, 0, 14, 16, C.wallCap);
+    for (const x of [2, 9]) {
+      r(c, x, 1, 5, 13, '#5994be');
+      r(c, x, 1, 5, 1, '#c6f5ed');
+      r(c, x, 2, 4, 10, '#7bc4da');
+      for (const y of [3, 5]) r(c, x + 1, y, 3, 1, C.wallCap);
+      r(c, x, 8, 1, 3, C.ink);
+      r(c, x + 2, 8, 2, 2, x === 2 ? C.yellow : '#fffce2');
+    }
   } },
   { ch: 'E', name: 'Staffelei', solid: true, kind: 'object', draw: (c) => {
     r(c, 3, 13, 1, 3, C.woodD); r(c, 12, 13, 1, 3, C.woodD); r(c, 7, 0, 2, 16, C.woodD);
@@ -275,7 +309,7 @@ export interface Look {
 
 // Character looks used by the player and NPCs (referenced by name in map JSON).
 export const LOOKS: Record<string, Look> = {
-  spieler: { skin: '#f6c9a0', hair: '#6b3e1f', shirt: C.red, pants: '#3a4f8a' },
+  spieler: { skin: '#ffcca0', hair: '#884134', shirt: '#fa4948', pants: '#3a4f8a' },
   lehrerin: { skin: '#f1c29a', hair: '#c9772c', shirt: C.purple, pants: '#3b3b4f', long: true, glasses: true },
   lehrer: { skin: '#d9a679', hair: '#3a2a20', shirt: '#4f9a8a', pants: '#4a3a2a', glasses: true },
   hausmeister: { skin: '#f0c49b', hair: '#9a9a9a', shirt: '#3c6fb4', pants: '#2f4f7f', bald: true },
@@ -289,37 +323,50 @@ export const DIRS: Dir[] = ['down', 'up', 'left', 'right'];
 
 function drawChar(c: Ctx, l: Look, dir: Dir, step: number) {
   const side = dir === 'left' || dir === 'right';
-  // legs
-  const legY = 12;
-  const lLeg = step && !side ? 2 : 3, rLeg = step && !side ? 3 : 2;
+  if (dir === 'left') { c.translate(16, 0); c.scale(-1, 1); }
+  const back = dir === 'up';
+  const palette = { h:l.hair, s:l.skin, e:C.ink, b:'#ec816d', t:l.shirt, w:'#fff7dc' };
+  for (const x of [5, 9]) {
+    const foot = x + (side && step ? (x === 5 ? -1 : 1) : 0);
+    r(c, foot, 13, 2, 2, l.pants);
+    r(c, foot, 14 - Number(step && x === 5), 2, 1, C.ink);
+  }
+  if (l.long) r(c, 2, 4, side ? 6 : 12, 6, l.hair);
+  pixels(c, side ? ['..tttt..','..ttttt.','..ssttt.','..ttttt.'] :
+    ['.ttwwtt.','tttttttt','stttttts','.tttttt.'], palette, 4, 9);
+  r(c, 5, 12, 6, 1, '#43194344');
+  if (l === LOOKS.spieler) {
+    if (side || back) {
+      const x = side ? 3 : 5, w = side ? 3 : 6;
+      r(c, x, 9, w, 4, C.woodDD);
+      r(c, x, 9, w - 1, 3, '#ffac39');
+      r(c, x, 10, w - 1, 1, '#ffe983');
+    } else {
+      for (const x of [5, 10]) r(c, x, 9, 1, 3, '#ffcf52');
+    }
+  }
+  pixels(c, ['..hhhhhh..','.hhhhhhhh.','hhhhhhhhhh','hhhsshhssh',
+    'hhsssssssh','ssssssssss','.sbssssbs.','..ssssss..'], palette, 3, 1);
+  if (l.bald) r(c, 4, 2, 8, 4, l.skin);
+  r(c, 5, 2, 3, 1, '#ffffff50');
+  r(c, 4, 3, 1, 1, '#ffffff50');
+  if (back) {
+    r(c, 3, 4, 10, 4, l.hair);
+    r(c, 4, 8, 8, 1, l.hair);
+    r(c, 4, 8, 8, 1, '#33194755');
+    return;
+  }
   if (side) {
-    r(c, 6, legY, 2, step ? 3 : 4, l.pants); r(c, 8, legY, 2, step ? 4 : 3, l.pants);
-  } else {
-    r(c, 5, legY, 2, lLeg + 1, l.pants); r(c, 9, legY, 2, rLeg + 1, l.pants);
+    r(c, 3, 4, 5, 4, l.hair);
+    r(c, 7, 6, 1, 1, l.skin);
+    r(c, 9, 7, 1, 1, palette.b);
   }
-  // body + arms
-  r(c, side ? 5 : 4, 8, side ? 6 : 8, 5, l.shirt);
-  if (!side) { r(c, 3, 9, 1, 3, l.skin); r(c, 12, 9, 1, 3, l.skin); }
-  else r(c, dir === 'left' ? 9 : 6, 9, 1, 3, l.skin);
-  // head
-  r(c, 4, 2, 8, 6, l.skin);
-  if (!l.bald) {
-    r(c, 4, 1, 8, 2, l.hair);
-    if (dir === 'up') r(c, 4, 1, 8, 6, l.hair);
-    if (dir === 'left') r(c, 8, 1, 4, 5, l.hair);
-    if (dir === 'right') r(c, 4, 1, 4, 5, l.hair);
-    if (l.long) { r(c, 3, 2, 1, 7, l.hair); r(c, 12, 2, 1, 7, l.hair); if (dir === 'up') r(c, 4, 7, 8, 2, l.hair); }
-  } else {
-    r(c, 3, 3, 1, 3, l.hair); r(c, 12, 3, 1, 3, l.hair);
+  for (const x of side ? [11] : [5, 10]) {
+    if (l.glasses) pixels(c, ['eee','ewe','eee'], palette, x - 1, 5);
+    else r(c, x, 5, 1, 2, C.ink);
   }
-  // face
-  const eye = (x: number) => {
-    r(c, x, 4, 1, 2, C.ink);
-    if (l.glasses) { c.strokeStyle = C.ink; c.lineWidth = 1; c.strokeRect(x - 0.5, 3.5, 2, 3); }
-  };
-  if (dir === 'down') { eye(6); eye(9); r(c, 7, 6, 2, 1, '#c0605a'); }
-  if (dir === 'left') eye(5);
-  if (dir === 'right') eye(10);
+  if (!side && l.glasses) r(c, 7, 6, 2, 1, C.ink);
+  if (!side) r(c, 7, 7, 2, 1, '#a64d4b');
 }
 
 // Add a dark 1px outline around the opaque pixels of a frame.

@@ -9,6 +9,8 @@ const RES = Math.min(3, window.devicePixelRatio || 1);
 // dialogue box and (on touch devices) a virtual D-pad plus action button.
 export class UIScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
+  private banner!: Phaser.GameObjects.Graphics;
+  private portrait!: Phaser.GameObjects.Image;
   private roomLabel!: Phaser.GameObjects.Text;
   private box!: Phaser.GameObjects.Graphics;
   private boxName!: Phaser.GameObjects.Text;
@@ -32,19 +34,20 @@ export class UIScene extends Phaser.Scene {
     const txt = (size: number, color = '#ffffff') =>
       this.add.text(0, 0, '', { fontFamily: FONT, fontSize: `${size}px`, color, resolution: RES });
 
-    this.hint = txt(13, '#f4ecd8')
-      .setBackgroundColor('#00000080')
-      .setPadding(6, 4, 6, 4)
-      .setText(this.touch ? 'Steuerkreuz: laufen · A: sprechen' : 'Pfeiltasten/WASD: laufen · Leertaste/Enter: sprechen');
-    this.roomLabel = txt(18).setOrigin(0.5, 0).setStroke('#2b2135', 4).setAlpha(0);
+    this.banner = this.add.graphics().setAlpha(0);
+    this.hint = txt(14, '#ffefd2').setOrigin(0.5)
+      .setBackgroundColor('#23213bef').setPadding(14, 7, 14, 7)
+      .setText(this.touch ? 'Steuerkreuz: laufen   ·   A: sprechen' : 'Pfeiltasten / WASD: laufen    •    Leertaste / Enter: sprechen');
+    this.roomLabel = txt(17, '#fff4d6').setFontStyle('bold').setOrigin(0.5).setAlpha(0);
 
     this.pad = this.add.graphics();
     this.actionLabel = txt(26).setOrigin(0.5).setText('A');
 
     this.box = this.add.graphics();
-    this.boxName = txt(15, '#f2c94c').setFontStyle('bold');
-    this.boxText = txt(17, '#ffffff');
-    this.boxMore = txt(14, '#f2c94c').setOrigin(1, 1).setText('▼');
+    this.portrait = this.add.image(0, 0, 'chars', 'spieler-down-0');
+    this.boxName = txt(16, '#954039').setFontStyle('bold');
+    this.boxText = txt(17, '#302940').setLineSpacing(3);
+    this.boxMore = txt(14, '#31676e').setFontStyle('bold').setOrigin(1, 1);
     this.showBox(false);
 
     // keyboard action
@@ -85,7 +88,10 @@ export class UIScene extends Phaser.Scene {
       controls.dialogOpen ||
       (this.touch && (this.inCircle({ x, y }, this.actC) || this.inCircle({ x, y }, this.padC, 1.3)));
 
-    this.game.events.on(EV.dialog, (d: { name: string; lines: string[] }) => this.openDialog(d.name, d.lines));
+    this.game.events.on(EV.dialog, (d: { name: string; look: string; lines: string[] }) => {
+      this.portrait.setFrame(`${d.look}-down-0`);
+      this.openDialog(d.name, d.lines);
+    });
     this.game.events.on(EV.room, (name: string) => this.showRoom(name));
     this.scale.on('resize', () => this.layout());
     this.layout();
@@ -98,8 +104,20 @@ export class UIScene extends Phaser.Scene {
   private layout() {
     const { width, height } = this.scale;
     const u = Math.min(width, height);
-    this.hint.setPosition(8, 8);
-    this.roomLabel.setPosition(width / 2, 40);
+    const hintY = this.touch && height > width ? 90 : height - 26;
+    this.hint.setPosition(width / 2, hintY).setVisible(!controls.dialogOpen)
+      .setScale(Math.min(1, (width - 12) / this.hint.width));
+    const label = this.roomLabel;
+    label.setScale(Math.min(1, (width - 76) / Math.max(1, label.width)));
+    label.setPosition(width / 2, 32);
+    const half = Math.ceil(label.displayWidth / 2) + 33;
+    const g = this.banner.clear().setPosition(width / 2, 32);
+    g.fillStyle(0x17162d).fillRoundedRect(-half, -19, half * 2, 42, 10)
+      .fillStyle(0x343452).fillRoundedRect(-half, -19, half * 2, 38, 10)
+      .lineStyle(2, 0xffcf70).strokeRoundedRect(-half, -19, half * 2, 38, 10);
+    for (const x of [17 - half, half - 17]) {
+      g.fillStyle(0xffcf70).fillRect(x - 2, -7, 4, 14).fillRect(x - 6, -2, 12, 4);
+    }
     this.padC = { x: 24 + u * 0.17, y: height - 24 - u * 0.17, r: u * 0.17 };
     this.actC = { x: width - 24 - u * 0.1, y: height - 24 - u * 0.14, r: u * 0.1 };
     this.actionLabel.setPosition(this.actC.x, this.actC.y).setVisible(this.touch && !controls.dialogOpen);
@@ -112,11 +130,11 @@ export class UIScene extends Phaser.Scene {
     if (!this.touch || controls.dialogOpen) return;
     const { x, y, r } = this.padC;
     const s = r * 0.42; // arm half-width
-    g.fillStyle(0x000000, 0.25).fillCircle(x, y, r);
+    g.fillStyle(0x272441, 0.6).fillCircle(x, y, r);
     const arms: [Dir, number, number][] = [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]];
     for (const [d, dx, dy] of arms) {
       const on = controls.padDir === d;
-      g.fillStyle(0xf4ecd8, on ? 0.75 : 0.4);
+      g.fillStyle(on ? 0xffcf70 : 0xfff2d4, on ? 1 : 0.72);
       const cx = x + dx * r * 0.55, cy = y + dy * r * 0.55;
       g.fillRoundedRect(cx - s, cy - s, s * 2, s * 2, 6);
       // little arrow
@@ -129,8 +147,9 @@ export class UIScene extends Phaser.Scene {
       );
     }
     const c = this.actC;
-    g.fillStyle(0xe0524a, 0.7).fillCircle(c.x, c.y, c.r);
-    g.lineStyle(3, 0xffffff, 0.6).strokeCircle(c.x, c.y, c.r);
+    g.fillStyle(0x7b3447, 0.9).fillCircle(c.x, c.y + 4, c.r);
+    g.fillStyle(0xea5c4e, 0.92).fillCircle(c.x, c.y, c.r);
+    g.lineStyle(3, 0xffefbd).strokeCircle(c.x, c.y, c.r);
   }
 
   private updatePad(p: Phaser.Input.Pointer) {
@@ -173,26 +192,34 @@ export class UIScene extends Phaser.Scene {
   }
 
   private showBox(on: boolean) {
-    [this.box, this.boxName, this.boxText, this.boxMore].forEach((o) => o.setVisible(on));
+    [this.box, this.portrait, this.boxName, this.boxText, this.boxMore].forEach((o) => o.setVisible(on));
     this.layout();
   }
 
   private drawBox() {
     const { width, height } = this.scale;
     const w = Math.min(width - 16, 640);
-    const h = Math.max(110, Math.min(160, height * 0.22));
-    const x = (width - w) / 2, y = height - h - 12;
+    const inset = w < 460 ? 76 : 98;
+    this.boxText.setWordWrapWidth(w - inset - 16);
+    const h = Math.max(118, this.boxText.height + 78);
+    const x = (width - w) / 2, y = height - h - 16;
     this.box.clear()
-      .fillStyle(0x2b2135, 0.94).fillRoundedRect(x, y, w, h, 10)
-      .lineStyle(3, 0xf4ecd8, 1).strokeRoundedRect(x, y, w, h, 10);
-    this.boxName.setPosition(x + 14, y + 10);
-    this.boxText.setPosition(x + 14, y + 34).setWordWrapWidth(w - 28);
-    this.boxMore.setPosition(x + w - 12, y + h - 8);
+      .fillStyle(0x272441).fillRoundedRect(x - 3, y - 3, w + 6, h + 10, 14)
+      .fillStyle(0xfff6dd).fillRoundedRect(x, y, w, h, 11)
+      .lineStyle(2, 0xefbb72).strokeRoundedRect(x + 5, y + 5, w - 10, h - 10, 7)
+      .fillStyle(0x9addcc).fillRoundedRect(x + 14, y + 18, inset - 24, inset - 24, 9);
+    this.portrait.setPosition(x + inset / 2 + 2, y + inset / 2 + 6).setScale(inset < 90 ? 3 : 4);
+    this.boxName.setPosition(x + inset, y + 14);
+    this.boxText.setPosition(x + inset, y + 39);
+    this.boxMore.setPosition(x + w - 18, y + h - 12);
   }
 
   private showRoom(name: string) {
-    this.tweens.killTweensOf(this.roomLabel);
+    const targets = [this.banner, this.roomLabel];
+    this.tweens.killTweensOf(targets);
+    this.banner.setAlpha(1);
     this.roomLabel.setText(name).setAlpha(1);
-    this.tweens.add({ targets: this.roomLabel, alpha: 0, delay: 1600, duration: 600 });
+    this.layout();
+    this.tweens.add({ targets, alpha: 0, delay: 2200, duration: 600 });
   }
 }

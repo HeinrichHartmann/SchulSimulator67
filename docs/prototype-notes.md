@@ -17,6 +17,7 @@ First playable look-and-feel: a small school with two floors, NPCs with dialogue
 - `src/WorldScene.ts`: renders one map, the player and NPCs; movement, collision, doors/stairs, talking. Changing maps restarts this scene.
 - `src/UIScene.ts`: screen-space overlay (own unzoomed camera): hint text, room name, dialogue box, D-pad and A button.
 - `src/art.ts`: all placeholder art drawn in code: the tile legend (`TILES`: char, name, solid, draw function) and character looks (`LOOKS`).
+- `src/scenery.ts`: adds corridor mosaics, bunting, wall edges, window light, shadows and chalk writing between the tile layers. No extra map data or assets needed.
 - `src/maps.ts`: map data types and conversion of ASCII rows into tile layers plus a collision grid.
 - `src/controls.ts`: small shared state/events between the two scenes.
 - `public/maps/world.json`: start position and list of maps. `public/maps/<id>.json`: one file per room.
@@ -38,11 +39,11 @@ First playable look-and-feel: a small school with two floors, NPCs with dialogue
 - **Tile type**: add an entry to `TILES` in `src/art.ts` with a new unused char.
 
 ## Placeholder
-All graphics (tiles, characters) are drawn in code; there is no sound. Dialogue is static text per NPC.
+Tiles and characters are drawn in code. Dialogue uses the speaker's front-facing sprite as a portrait. Room banners fade away after entry. There is no sound; dialogue is static text per NPC.
 
 ## Known issues / not done
 - No quests, inventory, saving yet.
 - Tapping on the map walks in a straight line towards the pointer, with no pathfinding.
 - Zoom can be fractional on small phones (about 18 tiles across), so pixels may scale unevenly.
-- Walls are flat (no wall depth/top perspective), and multi-tile objects (tables) are just repeated tiles.
+- Multi-tile tables are still repeated tiles.
 - Vite reports a large chunk (Phaser itself); fine for now.
