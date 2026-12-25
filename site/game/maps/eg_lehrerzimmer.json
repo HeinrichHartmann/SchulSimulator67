@@ -1,0 +1,46 @@
+{
+  "id": "eg_lehrerzimmer",
+  "name": "Lehrerzimmer",
+  "floor": "_",
+  "rows": [
+    "##W######W##",
+    "#R_RR___M_P#",
+    "#__________#",
+    "#__tttt____#",
+    "#__tttt__Q_#",
+    "#__hhhh____#",
+    "#__________#",
+    "#P________P#",
+    "######D#####"
+  ],
+  "exits": [
+    {
+      "x": 6,
+      "y": 8,
+      "to": "eg_flur",
+      "tx": 13,
+      "ty": 1,
+      "face": "down"
+    }
+  ],
+  "npcs": [],
+  "things": [
+    {
+      "x": 8,
+      "y": 1,
+      "talk": [
+        {
+          "if": {
+            "has": [
+              "found_lehrerzimmer"
+            ]
+          },
+          "node": "lz_leer"
+        },
+        {
+          "node": "lz_kaffee"
+        }
+      ]
+    }
+  ]
+}

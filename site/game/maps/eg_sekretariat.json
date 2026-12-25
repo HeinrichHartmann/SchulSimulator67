@@ -1,0 +1,46 @@
+{
+  "id": "eg_sekretariat",
+  "name": "Sekretariat",
+  "floor": ".",
+  "rows": [
+    "##W######W##",
+    "#R.R..K..M.#",
+    "#..........#",
+    "#.tt....tt.#",
+    "#.hh....hh.#",
+    "#..........#",
+    "#..........#",
+    "#P........P#",
+    "######D#####"
+  ],
+  "exits": [
+    {
+      "x": 6,
+      "y": 8,
+      "to": "eg_flur",
+      "tx": 9,
+      "ty": 1,
+      "face": "down"
+    }
+  ],
+  "npcs": [],
+  "things": [
+    {
+      "x": 6,
+      "y": 1,
+      "talk": [
+        {
+          "if": {
+            "has": [
+              "found_sekretariat"
+            ]
+          },
+          "node": "sek_leer"
+        },
+        {
+          "node": "sek_pult"
+        }
+      ]
+    }
+  ]
+}

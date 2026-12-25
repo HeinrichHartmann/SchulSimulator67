@@ -1,0 +1,103 @@
+{
+  "id": "schulhof",
+  "name": "Schulhof & Schulgarten",
+  "floor": ":",
+  "rows": [
+    "#W#W#W#W#W##DD##W#W#W#W#W#",
+    "GG::::::::::::::::::::::GG",
+    "G::::::::::::::::::::::::G",
+    "Z;;;;;;;Z:::::::Z~~~OO~~~Z",
+    "Z;bb;bb;Z:::::::Z~~~~~~~~Z",
+    "Z;;;;;;;Z:::::::Z~~~~~~~~Z",
+    "Z;bb;bb;Z:::::::Z~~~~~~~~Z",
+    "Z;;;;;;;;:::::::;--------Z",
+    "Z;bb;bb;Z:::::::Z~~~~~~~~Z",
+    "Z;;;;;;;Z:::::::Z~~~~~~~~Z",
+    "Z;FF;FF;Z:::::::Z~~~~~~~~Z",
+    "ZZZZZZZZZ:::::::Z~~~OO~~~Z",
+    ":::::::::::Q:::::ZZZZZZZZZ",
+    "G;;;F;;;;;;;;;;;;;;;;F;;;G",
+    "G;;;;;;;;;;;;;;;;;;;;;;;;G",
+    "G;F;;;;;;;;;;;;;;;;;;;F;;G",
+    "G;;;;;;;;;;;;;;;;;;;;;;;;G",
+    "GG;;P;;;;;;;;;;;;;;;P;;;GG",
+    "GGGGGGGGGGGGGGGGGGGGGGGGGG"
+  ],
+  "exits": [
+    {
+      "x": 12,
+      "y": 0,
+      "to": "eg_flur",
+      "tx": 10,
+      "ty": 7,
+      "face": "up"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "to": "eg_flur",
+      "tx": 11,
+      "ty": 7,
+      "face": "up"
+    },
+    {
+      "x": 12,
+      "y": 16,
+      "to": "eispalast",
+      "tx": 6,
+      "ty": 6,
+      "face": "up",
+      "if": {
+        "has": [
+          "palast_3"
+        ]
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "name": "Herr Besen",
+      "look": "hausmeister",
+      "x": 10,
+      "y": 2,
+      "face": "down",
+      "lines": [
+        "Moin! Ich bin Herr Besen, der Hausmeister.",
+        "Im Schulgarten wachsen bald Karotten und Erdbeeren.",
+        "Und lauf nicht über die frisch gefegten Wege! Nur Spaß."
+      ]
+    },
+    {
+      "name": "Lea",
+      "look": "kind1",
+      "x": 20,
+      "y": 7,
+      "face": "left",
+      "lines": [
+        "Willst du mitspielen? Wir spielen gleich Fußball!",
+        "Das Tor da oben ist meins!"
+      ]
+    },
+    {
+      "name": "Herr Kreide",
+      "look": "lehrer",
+      "x": 6,
+      "y": 14,
+      "face": "down",
+      "lines": [
+        "Ich habe Pausenaufsicht. Hier passiert nie etwas.",
+        "Hm, war das Gras vorhin schon so glitzernd?"
+      ]
+    }
+  ],
+  "site": {
+    "x": 10,
+    "y": 13,
+    "w": 5,
+    "h": 4,
+    "door": {
+      "x": 12,
+      "y": 16
+    }
+  }
+}

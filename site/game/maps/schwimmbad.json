@@ -1,0 +1,50 @@
+{
+  "id": "schwimmbad",
+  "name": "Schwimmbad",
+  "floor": ",",
+  "rows": [
+    "##W##W##W##W##W##W##W##W",
+    "#,UU,UU,UU,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,wwwwwwwwwwwwww,,qqqq,#",
+    "#,wwwwwwwwwwwwww,,qqqq,#",
+    "#,wwwwwwwwwwwwww,,qqqq,#",
+    "#,wwwwwwwwwwwwww,,,,,,,#",
+    "#,wwwwwwwwwwwwww,,,,,,,#",
+    "#,wwwwwwwwwwwwww,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "#P,,,,,,,,,,,,,,,,,,,,P#",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "###########D############"
+  ],
+  "exits": [
+    {
+      "x": 11,
+      "y": 13,
+      "to": "eg_flur",
+      "tx": 3,
+      "ty": 1,
+      "face": "down"
+    }
+  ],
+  "npcs": [
+    {
+      "name": "Herr Platsch",
+      "look": "bademeister",
+      "x": 19,
+      "y": 8,
+      "face": "left",
+      "talk": [
+        {
+          "node": "bm_hallo"
+        }
+      ]
+    }
+  ],
+  "play": {
+    "tile": "w",
+    "id": "schwimmen",
+    "label": "Springen"
+  }
+}
