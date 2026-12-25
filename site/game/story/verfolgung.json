@@ -3,20 +3,26 @@
     "startMs": 700,
     "schrittMs": 200,
     "schutzMs": 800,
+    "ankunftMinMs": 1000,
+    "ankunftMaxMs": 6000,
+    "aufgebenMs": 4000,
     "rufMs": 2500,
     "entwischtMs": 2500
   },
   "verfolgungen": {
     "zahl_klasse": {
-      "ausloeser": { "map": "eg_mathe", "if": { "not": ["darf_raus"] }, "verbraucht": ["darf_raus"] },
+      "ausloeser": { "map": "eg_mathe", "if": { "not": ["darf_raus"] }, "verbraucht": ["darf_raus"], "erinnerung": "Da bist du ja wieder! Nächstes Mal bitte wieder fragen." },
       "verfolger": { "name": "Frau Zahl", "look": "lehrerin" },
       "ruf": "Hey, hau nicht ab, ich hol dich jetzt!",
+      "rufTuer": "Da bist du ja! Hiergeblieben!",
       "anzeige": {
         "kommt": "Frau Zahl kommt gleich durch die Tür!",
         "verfolgt": "Frau Zahl verfolgt dich!",
+        "abgehaengt": "Abgehängt! Frau Zahl sucht dich …",
         "entwischt": "Entwischt!"
       },
       "sicher": { "map": "eg_mathe", "node": "jagd_zurueck" },
+      "zuflucht": [{ "map": "eispalast", "text": "Geschafft! Im Eispalast bist du sicher." }],
       "entwischt": { "set": ["rausgeschlichen"] },
       "erwischt": { "node": "jagd_erwischt", "map": "eg_mathe", "x": 3, "y": 4, "face": "up" }
     }

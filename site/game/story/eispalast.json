@@ -149,7 +149,8 @@
     },
     "zahl_klo": {
       "lines": [
-        "Na gut, dann geh schnell aufs Klo. Aber komm bald wieder!"
+        "Na gut, dann geh schnell aufs Klo. Aber komm bald wieder!",
+        "Und denk dran: Das gilt für einmal. Beim nächsten Mal fragst du wieder!"
       ],
       "set": [
         "erlaubnis",
@@ -158,7 +159,8 @@
     },
     "zahl_hausi": {
       "lines": [
-        "Die holst du am besten gleich, bevor du sie noch einmal vergisst. Aber beeil dich!"
+        "Die holst du am besten gleich, bevor du sie noch einmal vergisst. Aber beeil dich!",
+        "Und denk dran: Das gilt für einmal. Beim nächsten Mal fragst du wieder!"
       ],
       "set": [
         "erlaubnis",
@@ -173,7 +175,7 @@
     },
     "zahl_los": {
       "lines": [
-        "Du darfst raus. Aber trödel nicht!"
+        "Du musst noch mal raus? Na gut, einmal darfst du. Aber trödel nicht!"
       ],
       "set": [
         "darf_raus"
