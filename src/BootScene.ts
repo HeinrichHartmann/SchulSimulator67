@@ -4,6 +4,8 @@ import { initStory, presetFromUrl, type Story } from './story';
 import { initChases, type ChaseData } from './chase';
 import type { WorldDef } from './maps';
 
+const versioned = (path: string) => `${path}?v=${__DATA_VERSION__}`;
+
 // Loads world.json, then every map listed in it; generates art; starts the game.
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -11,12 +13,12 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.json('world', 'maps/world.json');
-    this.load.json('story', 'story/eispalast.json');
-    this.load.json('verfolgung', 'story/verfolgung.json');
-    this.load.json('mini:schwimmen', 'minigames/schwimmen.json');
+    this.load.json('world', versioned('maps/world.json'));
+    this.load.json('story', versioned('story/eispalast.json'));
+    this.load.json('verfolgung', versioned('story/verfolgung.json'));
+    this.load.json('mini:schwimmen', versioned('minigames/schwimmen.json'));
     this.load.on('filecomplete-json-world', (_key: string, _type: string, data: WorldDef) => {
-      for (const id of data.maps) this.load.json(`map:${id}`, `maps/${id}.json`);
+      for (const id of data.maps) this.load.json(`map:${id}`, versioned(`maps/${id}.json`));
     });
   }
 

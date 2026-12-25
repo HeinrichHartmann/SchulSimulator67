@@ -21,6 +21,7 @@ First playable look-and-feel: a small school with two floors, NPCs with dialogue
 - `src/art.ts`: all placeholder art drawn in code: the tile legend (`TILES`: char, name, solid, draw function) and character looks (`LOOKS`).
 - `src/scenery.ts`: adds corridor mosaics, bunting, wall edges, window light, shadows and chalk writing between the tile layers. No extra map data or assets needed.
 - `src/story.ts`: story state (flags, inventory), dialogue/mission types, conditions and effects.
+- Data files under `public/` are requested as `?v=<content hash>` (`vite.config.ts`), so a deploy is never mixed with cached old data. Load new data files the same way (`versioned()` in `src/BootScene.ts`). Restart the dev server after changing `vite.config.ts`.
 - `public/story/eispalast.json`: mission steps, items, flavour texts for examinable objects, all dialogue nodes.
 - `src/maps.ts`: map data types and conversion of ASCII rows into tile layers plus a collision grid.
 - `src/controls.ts`: small shared state/events between the two scenes.
