@@ -45,6 +45,12 @@ for (const st of [0, 1, 2, 3]) {
 }
 await shot('28-palace-welcome', setup({ map: 'eispalast', x: 6, y: 6, face: 'up', flags: ['palast_1', 'palast_2', 'palast_3'], enter: true }));
 
+// chase: following through a door, trail lost
+await shot('40-chase-hall', setup({ map: 'eg_flur', x: 12, y: 5 }), 'chase-freeze on', 'chase-start', 'chase-place 8 5');
+await shot('41-chase-yard', 'goto eg_flur 11 7 down', 'chase-place 11 3', 'step down', 'step down 2', 'chase-tick 1400');
+await shot('42-chase-lost', setup({ map: 'eg_flur', x: 13, y: 1, face: 'up' }), 'chase-freeze on', 'chase-start', 'step up', 'chase-tick 1500');
+await s.run('chase-stop');
+
 // swimming minigame
 await shot('30-swim-npc', setup({ map: 'schwimmbad', x: 18, y: 8, face: 'right' }), 'interact');
 await shot('31-swim-start', setup({ map: 'schwimmbad', x: 5, y: 9, face: 'up' }), 'swim-start 0');

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { TILE, type Dir } from './art';
 import { buildMap, type BuiltMap, type Exit, type MapDef, type NpcDef } from './maps';
-import { chaseConfig, chaseHud, endChase, leaveMap, run, startChase, tick } from './chase';
+import { changeRoom, chaseConfig, chaseHud, endChase, leaveMap, run, startChase, tick } from './chase';
 import { controls, EV } from './controls';
 import { decorate } from './scenery';
 import { applyEffects, getNode, getStory, holds, onStateChange, palaceStage, pickNode, state, type DialogNode, type TalkRule, type Who } from './story';
@@ -229,15 +229,15 @@ export class WorldScene extends Phaser.Scene {
 
   // ---- chase (rules in chase.ts) ----
 
-  /** Start or end a chase when walking through an exit. Returns a dialogue node to play on arrival. */
+  /** Start, continue or end a chase when walking through an exit. Returns a dialogue node to play on arrival. */
   private leaveRoom(exit: Exit): string | undefined {
     const c = run.chase;
     if (c) {
-      endChase();
-      if (exit.to === c.def.sicher.map) return c.def.sicher.node;
-      applyEffects(c.def.entwischt);
-      this.hudKey = '';
-      this.game.events.emit(EV.chase, { text: c.def.anzeige.entwischt, level: 0, ms: chaseConfig().entwischtMs });
+      if (exit.to === c.def.sicher.map) {
+        endChase();
+        return c.def.sicher.node;
+      }
+      changeRoom(exit, exit.to, { x: exit.tx, y: exit.ty });
       return;
     }
     const { start, used } = leaveMap(this.map.def.id, holds);
@@ -267,9 +267,16 @@ export class WorldScene extends Phaser.Scene {
       player: { x: this.tx, y: this.ty },
       blocked: (x, y) => this.blocked(x, y) || this.map.def.exits.some((e) => e.x === x && e.y === y),
     });
-    if ((c.phase as string) !== 'caught') return;
-    this.walkPointer = null;
-    this.say(c.def.erwischt.node, c.def.verfolger);
+    const phase = c.phase as string; // changed by tick
+    if (phase === 'caught') {
+      this.walkPointer = null;
+      this.say(c.def.erwischt.node, c.def.verfolger);
+    } else if (phase === 'escaped') {
+      endChase();
+      applyEffects(c.def.entwischt);
+      this.hudKey = '';
+      this.game.events.emit(EV.chase, { text: c.def.anzeige.entwischt, level: 0, ms: chaseConfig().entwischtMs });
+    }
   }
 
   /** Bring sprite, call and HUD in line with the chase state. */
@@ -306,7 +313,7 @@ export class WorldScene extends Phaser.Scene {
       s.ring.setPosition(s.sprite.x, s.sprite.y + 6);
     }
 
-    const text = !c || c.phase === 'caught' ? '' : c.callMs > 0 ? c.def.ruf : c.stuck ? '?' : '';
+    const text = !c || c.phase === 'caught' ? '' : c.callMs > 0 ? c.call : c.stuck ? '?' : '';
     if (c && text) this.showCall(text, this.chaser?.sprite ?? { x: c.door.x * TILE + 8, y: c.door.y * TILE + 8 });
     else this.call.setVisible(false);
   }

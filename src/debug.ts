@@ -103,6 +103,7 @@ export function install(game: Phaser.Game) {
       put(ch.chaser.x, ch.chaser.y, '&');
       legend.unshift(`&  (${ch.chaser.x},${ch.chaser.y}) ${ch.def.verfolger.name} verfolgt dich, Blick ${ch.chaser.face}`);
     }
+    if (ch?.phase === 'lost') legend.unshift(`   ${ch.def.verfolger.name} sucht dich in ${ch.waitsIn}, gibt auf in ${ch.giveUpMs} ms`);
     put(w.tx, w.ty, '@');
     legend.unshift(`@  (${w.tx},${w.ty}) Du, Blick ${w.face}`);
     if (def.play) legend.push(`${def.play.tile}  Minispiel "${def.play.id}" (${def.play.label}) wenn man darauf schaut`);
@@ -233,14 +234,14 @@ export function install(game: Phaser.Game) {
     game.events.emit(EV.chase, null);
   }
 
-  /** Start a chase in the current room as if the player had just come through the trigger room's door. */
-  async function chaseStart(id: string) {
+  /** Start a chase in the current room; she appears at x,y (default: where the trigger room's door leads). */
+  async function chaseStart(id: string, x?: number, y?: number) {
     const w = world(), here = w.map.def.id;
     const from = game.cache.json.get('verfolgung').verfolgungen[id]?.ausloeser.map;
     if (!from) throw new Error(`unknown chase '${id}'`);
     const exit = mapDef(from)!.exits.find((e) => e.to === here);
-    if (!exit) throw new Error(`no exit from ${from} to ${here}`);
-    startChase(id, here, { x: exit.tx, y: exit.ty });
+    if (y === undefined && !exit) throw new Error(`no exit from ${from} to ${here}, give x y`);
+    startChase(id, here, y === undefined ? { x: exit!.tx, y: exit!.ty } : { x: x!, y });
     await frames(2);
   }
 
@@ -501,7 +502,7 @@ export function install(game: Phaser.Game) {
       case 'step': await step(a[0] as Dir, num(1, 1)); return '';
       case 'walk': await walk(rest); return '';
       case 'wait': await sleep(num(0, 100)!); return '';
-      case 'chase-start': await chaseStart(a[0] ?? 'zahl_klasse'); return '';
+      case 'chase-start': await chaseStart(a[0] ?? 'zahl_klasse', num(1), num(2)); return '';
       case 'chase-stop': chaseStop(); await frames(2); return '';
       case 'chase-place': await chasePlace(num(0)!, num(1)!); return '';
       case 'chase-freeze': chaseRun.frozen = a[0] !== 'off'; return '';

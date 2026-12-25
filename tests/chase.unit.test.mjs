@@ -2,11 +2,11 @@
 import { beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chaseHud, endChase, initChases, leaveMap, run, startChase, tick } from '../src/chase.ts';
+import { changeRoom, chaseHud, endChase, initChases, leaveMap, run, startChase, tick } from '../src/chase.ts';
 
 const real = JSON.parse(readFileSync(new URL('../public/story/verfolgung.json', import.meta.url), 'utf8'));
 // fixed numbers, so tuning the game does not break these tests
-const config = { startMs: 1000, schrittMs: 200, schutzMs: 500, rufMs: 2000, entwischtMs: 1000 };
+const config = { startMs: 1000, schrittMs: 200, schutzMs: 500, ankunftMinMs: 1000, ankunftMaxMs: 3000, aufgebenMs: 4000, rufMs: 2000, entwischtMs: 1000 };
 
 /** Room from ASCII rows, '#' is solid. */
 const room = (rows, x, y) => ({ player: { x, y }, blocked: (bx, by) => (rows[by]?.[bx] ?? '#') === '#' });
@@ -111,6 +111,62 @@ describe('chase rules', () => {
     assert.equal(chaseHud().level, 1);
     tick(1000, room(open, 6, 6));
     assert.deepEqual(chaseHud(), { text: 'Frau Zahl verfolgt dich!', level: 5 });
+  });
+
+  test('door delay grows with her distance, between minimum and maximum', () => {
+    const wait = (x, y) => {
+      endChase();
+      following(x, y);
+      changeRoom({ x: 10, y: 8 }, 'schulhof', { x: 12, y: 1 });
+      assert.equal(run.chase.phase, 'arriving');
+      assert.equal(run.chase.chaser, null);
+      return run.chase.waitMs;
+    };
+    assert.equal(wait(10, 7), 1000);
+    assert.equal(wait(5, 4), 9 * 200);
+    assert.equal(wait(1, 1), 3000);
+    tick(3000, room(open, 5, 5));
+    assert.deepEqual(pos(), [12, 1]);
+  });
+
+  const YARD = { x: 10, y: 8 }, STAIRS = { x: 19, y: 0 };
+  test('two rooms ahead: she loses the trail, the meter drains, she gives up', () => {
+    following(9, 7);
+    changeRoom(STAIRS, 'og_flur', { x: 19, y: 6 });
+    changeRoom({ x: 5, y: 0 }, 'og_kunst', { x: 5, y: 8 });
+    const r = room(open, 5, 8);
+    assert.equal(run.chase.phase, 'lost');
+    assert.equal(run.chase.waitsIn, 'og_flur');
+    const levels = [];
+    for (let i = 0; i < 4; i++) { levels.push(chaseHud().level); tick(1000, r); }
+    assert.deepEqual(levels, [5, 4, 3, 2]);
+    assert.equal(run.chase.phase, 'escaped');
+  });
+
+  test('running back into the room where she waits', () => {
+    following(9, 7);
+    changeRoom(STAIRS, 'og_flur', { x: 9, y: 6 });
+    changeRoom({ x: 5, y: 0 }, 'og_kunst', { x: 5, y: 8 });
+    tick(3000, room(open, 5, 8));
+    changeRoom({ x: 5, y: 9 }, 'og_flur', { x: 5, y: 1 });
+    assert.equal(chaseHud().level, 5);
+    tick(50, room(open, 5, 1));
+    assert.equal(run.chase.phase, 'following');
+    assert.deepEqual(pos(), [9, 6]);
+    assert.ok(run.chase.graceMs > 0);
+  });
+
+  test('turning back through the door, as often as you like, does not shake her off', () => {
+    following(9, 1);
+    for (let i = 0; i < 3; i++) {
+      changeRoom(YARD, 'schulhof', { x: 12, y: 1 });
+      assert.equal(run.chase.phase, 'arriving');
+      changeRoom({ x: 13, y: 0 }, 'eg_flur', { x: 11, y: 7 }); // other half of the double door
+      assert.equal(run.chase.phase, 'arriving');
+      assert.equal(run.chase.waitMs, 1000);
+    }
+    tick(1000, room(open, 5, 5));
+    assert.deepEqual(pos(), [11, 7]);
   });
 
   test('a running chase is not replaced', () => {

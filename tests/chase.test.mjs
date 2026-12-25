@@ -96,16 +96,102 @@ describe('chase: Frau Zahl', () => {
     await until(`__game.info().dialog?.speaker === 'Frau Zahl'`);
   });
 
-  test('leaving the hall: "Entwischt!", counts as mission step 1', async () => {
+  /** The hall with a frozen chase in which she stands at x,y; player at the given spot. */
+  const chasedInHall = async (player, x, y) => {
+    await s.setup({ map: 'eg_flur', ...player });
+    await s.run('chase-freeze on');
+    await s.run('chase-start');
+    await s.run(`chase-place ${x} ${y}`);
+  };
+
+  test('two rooms ahead: she searches, the meter drains, "Entwischt!", counts as mission step 1', async () => {
     await sneakOut();
     await s.run('goto eg_flur 9 1 up');
     await s.run('step up');
     let i = await s.info();
     assert.equal(i.map, 'eg_sekretariat');
+    assert.equal(i.chase.phase, 'lost');
+    assert.match(i.chaseHud.text, /Abgehängt/);
+    assert.doesNotMatch(i.mission.text, /Eisblöcke/);
+    await s.run('chase-tick 2000');
+    assert.ok((await s.info()).chaseHud.level < 5);
+    await s.run('chase-tick 60000');
+    i = await s.info();
     assert.equal(i.chase, null);
     assert.equal(i.chaseHud.text, 'Entwischt!');
     assert.match(i.mission.text, /Eisblöcke/);
     await until(`__game.info().chaseHud === null`);
+  });
+
+  test('she follows into a room, and running back to her waiting place continues the chase', async () => {
+    await chasedInHall({ x: 9, y: 1, face: 'up' }, 9, 3);
+    await s.run('step up');
+    await s.run('chase-tick 1000');
+    let i = await s.info();
+    assert.equal(i.map, 'eg_sekretariat');
+    assert.equal(i.chase.phase, 'following');
+    assert.notDeepEqual([i.chase.chaser.x, i.chase.chaser.y], [i.x, i.y], 'free tile beside the waiting player');
+    assert.equal(i.dialog, null, 'grace time');
+
+    await chasedInHall({ x: 19, y: 1, face: 'up' }, 10, 3);
+    await s.run('step up'); // stairs
+    assert.equal((await s.info()).map, 'og_flur');
+    await s.run('goto og_flur 14 1 up');
+    await s.run('step up');
+    i = await s.info();
+    assert.equal(i.map, 'og_bibliothek');
+    assert.equal(i.chase.waitsIn, 'og_flur');
+    await s.run('step down');
+    await s.run('chase-tick 50');
+    i = await s.info();
+    assert.equal(i.map, 'og_flur');
+    assert.deepEqual([i.chase.phase, i.chase.chaser.x, i.chase.chaser.y], ['following', 19, 6]);
+  });
+
+  test('stairs: she comes up too', async () => {
+    await chasedInHall({ x: 20, y: 1, face: 'up' }, 20, 4);
+    await s.run('step up');
+    await s.run('step up 3');
+    await s.run('chase-tick 1000');
+    const { map, chase } = await s.info();
+    assert.equal(map, 'og_flur');
+    assert.deepEqual([chase.phase, chase.chaser.x, chase.chaser.y], ['following', 20, 6]);
+  });
+
+  test('yard: both halves of the double door are one way, she never enters the palace', async () => {
+    for (const flags of [[], ['palast_1', 'palast_2', 'palast_3']]) {
+      await s.setup({ map: 'eg_flur', x: 10, y: 7, face: 'down', flags });
+      await s.run('chase-freeze on');
+      await s.run('chase-start');
+      await s.run('chase-place 10 4');
+      await s.run('step down');
+      await s.run('goto schulhof 13 1 up');
+      await s.run('step up');
+      let i = await s.info();
+      assert.deepEqual([i.map, i.x, i.chase.phase], ['eg_flur', 11, 'arriving']);
+      await s.run('goto eg_flur 10 7 down');
+      await s.run('step down');
+      i = await s.info();
+      assert.deepEqual([i.map, i.chase.phase], ['schulhof', 'arriving']);
+
+      // player behind the building site: she has to stay outside of it
+      await s.run('goto schulhof 12 17 down');
+      for (let n = 0; n < 40 && !(i = await s.info()).dialog; n++) {
+        const c = i.chase.chaser;
+        assert.ok(!c || !(await s.call('tile', 'schulhof', c.x, c.y)).inSite, `in the palace: ${c?.x},${c?.y}`);
+        await s.run('chase-tick 200');
+      }
+    }
+  });
+
+  test('caught in the yard: back in the classroom', async () => {
+    await chasedInHall({ x: 11, y: 7, face: 'down' }, 11, 5);
+    await s.run('step down');
+    await s.run('step down 2');
+    await s.run('chase-tick 3000');
+    assert.equal((await s.info()).dialog.speaker, 'Frau Zahl');
+    await s.run('skip');
+    await until(`__game.info().map === 'eg_mathe' && !__game.info().chase`);
   });
 
   test('going back to class ends it peacefully', async () => {
@@ -150,6 +236,7 @@ describe('chase: Frau Zahl', () => {
     await sneakOut();
     await s.run('goto eg_flur 13 1 up');
     await s.run('step up');
+    await s.run('chase-tick 60000');
     for (const [map, x] of [['eg_lehrerzimmer', 8], ['eg_sekretariat', 6], ['eg_direktion', 1]]) {
       await s.run(`goto ${map} ${x} 2 up`);
       await s.run('interact');
@@ -168,7 +255,7 @@ describe('chase: Frau Zahl', () => {
     assert.equal(i.mission.done, true);
   });
 
-  test('portrait phone: a held D-pad keeps running through the door', async () => {
+  test('portrait phone: a held D-pad keeps running through both doors', async () => {
     const width = 390, height = 760, r = width * 0.17;
     await s.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
     await s.send('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -178,6 +265,14 @@ describe('chase: Frau Zahl', () => {
     await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [down] });
     try {
       await until(`__game.info().map === 'eg_flur' && __game.info().chase?.phase === 'following' && __game.info().y >= 4`);
+      // on through the next door: steer to the yard door, then hold "down" again
+      await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await s.run('chase-freeze on');
+      await s.run('goto eg_flur 11 6 down');
+      await s.run('chase-place 11 3');
+      await s.run('chase-freeze off');
+      await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [down] });
+      await until(`__game.info().map === 'schulhof' && __game.info().chase?.phase === 'following' && __game.info().y >= 5`);
     } finally {
       if (process.env.SHOT) await s.screenshot('tests/gallery/probe/chase-phone.png');
       await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

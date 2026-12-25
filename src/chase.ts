@@ -12,7 +12,12 @@ export interface ChaseConfig {
   schrittMs: number;
   /** no capture for this long after she has arrived */
   schutzMs: number;
-  /** how long the opening call stays visible */
+  /** delay after a room change: her distance to the door x schrittMs, kept within these limits */
+  ankunftMinMs: number;
+  ankunftMaxMs: number;
+  /** how long she searches after losing the trail */
+  aufgebenMs: number;
+  /** how long her calls stay visible */
   rufMs: number;
   /** how long the "Entwischt!" message stays visible */
   entwischtMs: number;
@@ -23,7 +28,9 @@ export interface ChaseDef {
   ausloeser: { map: string; if?: Cond; verbraucht?: string[] };
   verfolger: { name: string; look: string };
   ruf: string;
-  anzeige: { kommt: string; verfolgt: string; entwischt: string };
+  /** call when she comes through the next door */
+  rufTuer: string;
+  anzeige: { kommt: string; verfolgt: string; abgehaengt: string; entwischt: string };
   /** entering this map ends the chase peacefully */
   sicher: { map: string; node: string };
   /** story flags set after an escape */
@@ -43,15 +50,25 @@ export interface Pos { x: number; y: number }
 export interface Chase {
   id: string;
   def: ChaseDef;
-  phase: 'arriving' | 'following' | 'caught';
-  /** room in which the chase takes place */
+  /** lost: she waits in room `waitsIn`; escaped: she gave up */
+  phase: 'arriving' | 'following' | 'lost' | 'caught' | 'escaped';
+  /** room the player is in */
   map: string;
-  /** tile where the chaser appears */
+  /** room she comes from while arriving */
+  from: string;
+  /** room she waits in while lost */
+  waitsIn: string | null;
+  /** tile where the chaser appears (in `waitsIn` while lost, else in `map`) */
   door: Pos;
   /** null until she has arrived */
   chaser: (Pos & { face: Dir; step: number }) | null;
+  /** what she calls out while callMs runs */
+  call: string;
   // countdowns
   waitMs: number;
+  /** full length of the current wait, for the meter */
+  waitTotal: number;
+  giveUpMs: number;
   stepMs: number;
   graceMs: number;
   callMs: number;
@@ -90,17 +107,53 @@ export function startChase(id: string, map: string, door: Pos): Chase {
   if (!def) throw new Error(`unknown chase '${id}'`);
   const c = data.config;
   return run.chase = {
-    id, def, map, door: { x: door.x, y: door.y }, phase: 'arriving', chaser: null,
-    waitMs: c.startMs, stepMs: c.schrittMs, graceMs: c.schutzMs, callMs: c.rufMs, side: null, stuck: false,
+    id, def, map, from: def.ausloeser.map, waitsIn: null, door: { x: door.x, y: door.y }, phase: 'arriving', chaser: null,
+    call: def.ruf, waitMs: c.startMs, waitTotal: c.startMs, giveUpMs: 0, stepMs: c.schrittMs, graceMs: c.schutzMs, callMs: c.rufMs, side: null, stuck: false,
   };
 }
 
 export function endChase() { run.chase = null; }
 
-/** Advance the running chase. Phase 'caught' afterwards means: the player was just caught. */
+/**
+ * The player walks through `exit` into room `map`, arriving at `door`. Rooms are compared, not
+ * tiles, so both halves of a double door count as the same way.
+ */
+export function changeRoom(exit: Pos, map: string, door: Pos) {
+  const c = run.chase;
+  if (!c) return;
+  const left = c.map, { schrittMs, ankunftMinMs, ankunftMaxMs, aufgebenMs } = data.config;
+  c.map = map;
+  c.callMs = 0;
+  if (c.phase === 'lost') {
+    // ran back into the room she waits in: she stands there right away
+    if (map === c.waitsIn) comeThrough(c, left, c.door, 0);
+  } else if (c.phase === 'following' && c.chaser) {
+    const way = Math.abs(c.chaser.x - exit.x) + Math.abs(c.chaser.y - exit.y);
+    comeThrough(c, left, door, Math.min(ankunftMaxMs, Math.max(ankunftMinMs, way * schrittMs)));
+  } else if (c.phase === 'arriving') {
+    if (map === c.from) return comeThrough(c, left, door, ankunftMinMs); // turned back
+    c.phase = 'lost'; // two rooms ahead
+    c.waitsIn = left;
+    c.giveUpMs = aufgebenMs;
+  }
+}
+
+function comeThrough(c: Chase, from: string, door: Pos, waitMs: number) {
+  Object.assign(c, {
+    phase: 'arriving', from, waitsIn: null, door: { x: door.x, y: door.y }, chaser: null, call: c.def.rufTuer,
+    waitMs, waitTotal: waitMs, stepMs: data.config.schrittMs, graceMs: data.config.schutzMs, side: null, stuck: false,
+  } satisfies Partial<Chase>);
+}
+
+/** Advance the running chase. It is over when the phase is 'caught' or 'escaped' afterwards. */
 export function tick(dt: number, room: Room) {
   const c = run.chase;
-  if (!c || c.phase === 'caught') return;
+  if (!c || c.phase === 'caught' || c.phase === 'escaped') return;
+  if (c.phase === 'lost') {
+    c.giveUpMs = Math.max(0, c.giveUpMs - dt);
+    if (!c.giveUpMs) c.phase = 'escaped';
+    return;
+  }
   c.callMs = Math.max(0, c.callMs - dt);
   if (c.phase === 'arriving') {
     c.waitMs -= dt;
@@ -109,6 +162,7 @@ export function tick(dt: number, room: Room) {
     c.waitMs = 0;
     c.chaser = { ...arrivalTile(c.door, room), face: 'down', step: 0 };
     c.phase = 'following';
+    if (c.call !== c.def.ruf) c.callMs = data.config.rufMs; // the opening call was already heard before
   }
   c.graceMs = Math.max(0, c.graceMs - dt);
   if (touches(c, room)) return void (c.phase = 'caught');
@@ -155,11 +209,14 @@ function walk(c: Chase, { player, blocked }: Room) {
 
 export interface ChaseHud { text: string; level: number }
 
-/** HUD text and meter. The meter fills while she is coming and stays full while she follows. */
+/** HUD text and meter. The meter fills while she is coming, is full while she follows and drains while she searches. */
 export function chaseHud(): ChaseHud | null {
   const c = run.chase;
   if (!c) return null;
-  if (c.phase !== 'arriving') return { text: c.def.anzeige.verfolgt, level: METER };
-  const done = 1 - c.waitMs / Math.max(1, data.config.startMs);
+  if (c.phase === 'lost' || c.phase === 'escaped') {
+    return { text: c.def.anzeige.abgehaengt, level: Math.ceil(METER * c.giveUpMs / Math.max(1, data.config.aufgebenMs)) };
+  }
+  if (c.phase !== 'arriving' || !c.waitMs) return { text: c.def.anzeige.verfolgt, level: METER };
+  const done = 1 - c.waitMs / Math.max(1, c.waitTotal);
   return { text: c.def.anzeige.kommt, level: Math.min(METER, 1 + Math.floor(done * METER)) };
 }

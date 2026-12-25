@@ -3,6 +3,9 @@
     "startMs": 700,
     "schrittMs": 200,
     "schutzMs": 800,
+    "ankunftMinMs": 1000,
+    "ankunftMaxMs": 6000,
+    "aufgebenMs": 4000,
     "rufMs": 2500,
     "entwischtMs": 2500
   },
@@ -11,9 +14,11 @@
       "ausloeser": { "map": "eg_mathe", "if": { "not": ["darf_raus"] }, "verbraucht": ["darf_raus"] },
       "verfolger": { "name": "Frau Zahl", "look": "lehrerin" },
       "ruf": "Hey, hau nicht ab, ich hol dich jetzt!",
+      "rufTuer": "Da bist du ja! Hiergeblieben!",
       "anzeige": {
         "kommt": "Frau Zahl kommt gleich durch die Tür!",
         "verfolgt": "Frau Zahl verfolgt dich!",
+        "abgehaengt": "Abgehängt! Frau Zahl sucht dich …",
         "entwischt": "Entwischt!"
       },
       "sicher": { "map": "eg_mathe", "node": "jagd_zurueck" },
