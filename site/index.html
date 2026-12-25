@@ -1,10 +1,86 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SchulSimulator67</title>
-<style>body { font: 1.1rem/1.5 system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem }</style>
-<h1>SchulSimulator67</h1>
-<p>Ein Schul-Rollenspiel von oben, gemacht mit und für Kinder (Prototyp).</p>
-<ul><li><a href="game/"><b>Spiel spielen</b></a> (Prototyp, läuft im Browser, auch auf dem Handy)</li><li><a href="gallery/">Galerie: Bilder und Textansichten aller Szenen</a></li></ul>
+<meta name="description" content="Ein Schul-Rollenspiel von oben. Gemacht mit und für Kinder. Läuft im Browser, auch auf dem Handy.">
+<meta property="og:title" content="SchulSimulator67">
+<meta property="og:description" content="Ein Schul-Rollenspiel von oben. Läuft im Browser, auch auf dem Handy.">
+<meta property="og:image" content="gallery/06-map-schwimmbad.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --ink: #2b2135; --paper: #fff6dd; --gold: #ffcf70; --coral: #ea5c4e; --night: #1a1424; }
+  * { box-sizing: border-box }
+  body {
+    margin: 0; min-height: 100vh; color: #fff; font: 18px/1.5 system-ui, sans-serif; text-align: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, #4b3f7a 0%, transparent 60%),
+      linear-gradient(#2a2147, var(--night) 70%);
+    overflow-x: hidden;
+  }
+  /* twinkling stars */
+  .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0 }
+  .sky i { position: absolute; width: 4px; height: 4px; background: #fff; opacity: .2; animation: tw 3s infinite ease-in-out }
+  @keyframes tw { 50% { opacity: .9; transform: scale(1.4) } }
+  main { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 5vh 20px 40px }
+  .logo { width: min(440px, 80vw); image-rendering: pixelated; filter: drop-shadow(0 10px 0 #0006); animation: bob 3.6s infinite ease-in-out }
+  @keyframes bob { 50% { transform: translateY(-8px) } }
+  h1 {
+    margin: 14px 0 4px; font: 800 clamp(34px, 8vw, 68px)/1.05 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: -1px; text-shadow: 0 4px 0 var(--ink), 0 8px 0 #0005;
+  }
+  h1 b { color: var(--gold) }
+  .tag { margin: 0 auto 28px; max-width: 34rem; color: #e6dcff; font-size: clamp(17px, 3.6vw, 22px) }
+  .play {
+    display: inline-block; padding: 16px 44px; border-radius: 16px; text-decoration: none; color: var(--ink);
+    font: 800 clamp(22px, 5vw, 30px) system-ui, sans-serif; background: var(--gold);
+    box-shadow: 0 6px 0 #b9731e, 0 12px 0 #0005; transition: transform .1s, box-shadow .1s;
+  }
+  .play:hover { transform: translateY(2px); box-shadow: 0 4px 0 #b9731e, 0 8px 0 #0005 }
+  .play:active { transform: translateY(6px); box-shadow: 0 0 0 #b9731e }
+  .hint { margin: 14px 0 0; font-size: 15px; color: #bfb2e8 }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 52px 0 28px }
+  .shots figure { margin: 0; padding: 8px; border-radius: 14px; background: #272441; border: 2px solid #4a4478; transform: rotate(-1deg) }
+  .shots figure:nth-child(even) { transform: rotate(1deg) }
+  .shots img { width: 100%; display: block; image-rendering: pixelated; border-radius: 8px }
+  .shots figcaption { margin-top: 6px; font-size: 14px; color: #d9cffb }
+  .feat { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0 34px; padding: 0; list-style: none }
+  .feat li { padding: 8px 16px; border-radius: 999px; background: #ffffff14; border: 1px solid #ffffff26; font-size: 16px }
+  footer { color: #9b8fc7; font-size: 14px }
+  footer a { color: #cbbdf5 }
+  @media (prefers-reduced-motion: reduce) { .logo, .sky i { animation: none } }
+</style>
+<div class="sky" aria-hidden="true"></div>
+<main>
+  <img class="logo" src="logo.svg" alt="SchulSimulator67: eine kleine Schule mit Fahne">
+  <h1>Schul<b>Simulator</b>67</h1>
+  <p class="tag">Erkunde die Schule, sprich mit Lehrern, baue einen Eispalast und tauche nach Schwimmringen.</p>
+  <a class="play" href="game/">▶ Spielen</a>
+  <p class="hint">Am Computer mit Pfeiltasten und Leertaste, am Handy mit Steuerkreuz. Prototyp, es kommt noch viel dazu!</p>
+
+  <ul class="feat">
+    <li>🏫 Viele Räume</li><li>❄️ Mission: Der Eispalast</li><li>🏊 Minispiel: Schwimmen</li><li>⭐ Sterne sammeln</li>
+  </ul>
+
+  <section class="shots" aria-label="Bilder aus dem Spiel">
+    <figure><img src="gallery/02-map-eg_mathe.png" alt="Klassenzimmer Mathe"><figcaption>Im Klassenzimmer</figcaption></figure>
+    <figure><img src="gallery/27-palace-stage3.png" alt="Fertiger Eispalast"><figcaption>Der Eispalast</figcaption></figure>
+    <figure><img src="gallery/32-swim-diving.png" alt="Tauchen im tiefen Becken"><figcaption>Tauchen im tiefen Becken</figcaption></figure>
+  </section>
+
+  <footer>
+    <a href="gallery/">Alle Szenen in der Galerie</a> ·
+    <a href="https://github.com/HeinrichHartmann/SchulSimulator67">Quellcode auf GitHub</a>
+  </footer>
+</main>
+<script>
+  // scatter a few twinkling stars
+  const sky = document.querySelector('.sky');
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('i');
+    s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 3 + 's';
+    sky.appendChild(s);
+  }
+</script>
 </html>
