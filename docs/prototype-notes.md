@@ -23,6 +23,7 @@ First playable look-and-feel: a small school with two floors, NPCs with dialogue
 - `src/story.ts`: story state (flags, inventory), dialogue/mission types, conditions and effects.
 - Data files under `public/` are requested as `?v=<content hash>` (`vite.config.ts`), so a deploy is never mixed with cached old data. Load new data files the same way (`versioned()` in `src/BootScene.ts`). Restart the dev server after changing `vite.config.ts`.
 - `public/story/eispalast.json`: mission steps, items, flavour texts for examinable objects, all dialogue nodes.
+- `src/chase.ts`: chase rules and state, without Phaser (it survives room changes). `public/story/verfolgung.json`: its values, texts and dialogue nodes; the fields are explained in `docs/verfolgung.md` and typed in `chase.ts`.
 - `src/maps.ts`: map data types and conversion of ASCII rows into tile layers plus a collision grid.
 - `src/controls.ts`: small shared state/events between the two scenes.
 - `public/maps/world.json`: start position and list of maps. `public/maps/<id>.json`: one file per room.

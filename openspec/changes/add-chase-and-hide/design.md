@@ -154,6 +154,13 @@ Proposed spots, checked against the current maps (solid object, free neighbour, 
 - **`startMs` is 700**, counted in the hall. With the door fade this is about one second after the call.
 - The opening call is one text (`ruf`); HUD texts are data too (`anzeige`). The `rufe` lists in decision 7 follow with phases 2 and 3.
 
+### 13. Decided while building phase 2
+
+- **Escape is a phase.** `lost` counts down `aufgebenMs` and becomes `escaped`; `WorldScene` then shows "Entwischt!" and sets `rausgeschlichen`.
+- **Rooms are compared, not exit tiles**, so both halves of a double door are the same way.
+- **Safe places** (`zuflucht`, owner's decision) are checked in `checkExit` before `changeRoom`. The palace door only opens when the palace is finished, so an unfinished one needs no extra rule.
+- Messages that hide by themselves only count down while the HUD is visible, because the palace opens with a dialogue.
+
 ## Risks / Trade-offs
 
 - [The chase makes the opening of Mission 1 harder for small children] → capture costs only seconds, the speech tells them to ask, and all timings are data.

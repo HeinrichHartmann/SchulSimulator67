@@ -1,15 +1,19 @@
 # Verfolgung und Verstecken
 
-Status: **Phase 1 ist als Prototyp spielbar** (Frau Zahl jagt in der Eingangshalle). Raumwechsel, Verstecken und Verkleiden sind noch Konzept. Entstanden aus den Ideen der Kinder (`docs/ideas-kinder.md`). Die Regeln sind bewusst einfach und werden später verfeinert.
+Status: **Phase 1 und 2 sind als Prototyp spielbar** (Frau Zahl jagt durch alle Räume). Verstecken und Verkleiden sind noch Konzept. Entstanden aus den Ideen der Kinder (`docs/ideas-kinder.md`). Die Regeln sind bewusst einfach und werden später verfeinert.
 
-## Stand Phase 1
-- **Auslöser:** nur die Tür vom Klassenzimmer Mathe, wenn man nicht gefragt hat. Verlässt man die Halle, ist man entwischt. Geht man zurück in die Klasse, endet die Jagd friedlich.
+## Stand Phase 1 und 2
+- **Auslöser:** nur die Tür vom Klassenzimmer Mathe, wenn man nicht gefragt hat. Geht man zurück in die Klasse, endet die Jagd friedlich.
+- **Raumwechsel:** Frau Zahl kommt durch dieselbe Tür oder Treppe nach, je nach Abstand früher oder später. Ist man schon einen Raum weiter, bevor sie ankommt, verliert sie die Spur, sucht kurz und gibt auf. Läuft man in ihren Raum zurück, geht die Jagd weiter. Umdrehen durch dieselbe Tür hängt sie nicht ab, auch nicht durch die andere Hälfte einer Doppeltür.
+- **Zuflucht:** Im fertigen Eispalast ist man sofort sicher (`zuflucht`: Liste aus Karte und Text). Sie kommt nicht hinterher und wartet auch nicht draußen.
 - **Werte und Texte** stehen in `public/story/verfolgung.json` (nach dem Ändern die Seite neu laden):
   - `startMs`: Zeit in der Halle, bis Frau Zahl erscheint (dazu kommt etwa 0,25 s für die Blende an der Tür).
   - `schrittMs`: ihre Zeit pro Feld. Kleiner ist schneller; der Spieler braucht 150.
+  - `ankunftMinMs`, `ankunftMaxMs`: Grenzen für die Zeit, bis sie durch die nächste Tür kommt (dazwischen: Abstand in Feldern mal `schrittMs`).
+  - `aufgebenMs`: so lange sucht sie, wenn man sie abgehängt hat.
   - `schutzMs`: so lange nach dem Erscheinen kann sie niemanden fangen.
   - `rufMs`, `entwischtMs`: wie lange der Ruf und "Entwischt!" zu sehen sind.
-- **Erlaubnis:** Der Missions-Flag `erlaubnis` bleibt für immer gesetzt. Rausgehen darf man mit dem eigenen Flag `darf_raus`: Frau Zahl setzt ihn beim Fragen, und jeder Gang durch die Tür verbraucht ihn (`ausloeser.verbraucht`). Nach jeder Rückkehr muss man also neu fragen, sonst beginnt die Jagd wieder.
+- **Erlaubnis:** Der Missions-Flag `erlaubnis` bleibt für immer gesetzt. Rausgehen darf man mit dem eigenen Flag `darf_raus`: Frau Zahl setzt ihn beim Fragen, und jeder Gang durch die Tür verbraucht ihn (`ausloeser.verbraucht`). Nach jeder Rückkehr muss man also neu fragen, sonst beginnt die Jagd wieder. Frau Zahl sagt das beim Erlauben und ruft es bei der Rückkehr (`erinnerung`).
 - **Mission 1:** Wer ohne Erlaubnis entwischt, bekommt `rausgeschlichen`. Der erste Schritt gilt mit `erlaubnis` oder `rausgeschlichen` als geschafft.
 
 ## Idee

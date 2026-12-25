@@ -59,7 +59,7 @@ manifest, an array of commands, or `{ "setup": {manifest}, "steps": ["interact",
 | `wait ms` | Real time (the game loop runs at normal speed; there is no virtual time). |
 | `bag` | Toggle the backpack. |
 | `flag name`, `give item [n]` | Change story state. |
-| `chase-start [id]` | Start a chase in the current room, as if the player had just come through the classroom door (default `zahl_klasse`; use it in `eg_flur`). |
+| `chase-start [id] [x y]` | Start a chase in the current room (default `zahl_klasse`); she appears at x,y, by default where the classroom door leads (`eg_flur` only). |
 | `chase-stop` | End the chase silently and unfreeze. `setup` and `goto` to another map do the same. |
 | `chase-freeze [on\|off]` | Frozen: real time no longer advances the chase, only `chase-tick` does. The player can still walk. |
 | `chase-tick ms` | Advance the chase in fixed 50 ms steps (deterministic when frozen). |

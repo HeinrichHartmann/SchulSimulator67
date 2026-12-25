@@ -111,6 +111,29 @@ The chase SHALL end peacefully when the player walks back into the classroom.
 - **THEN** the chase ends without the capture speech or fade to black
 - **AND** Frau Zahl is at her usual place and makes a short friendly remark
 
+### Requirement: Finished Eispalast is a safe place
+Safe places SHALL be listed in the content data, each with a short German message. Entering one SHALL end the chase at once as an escape. The chaser MUST NOT follow inside, and the chase MUST NOT resume when the player leaves the safe place.
+
+#### Scenario: Reaching the finished palace
+- **WHEN** the player enters the finished Eispalast during a chase
+- **THEN** the chase ends as a success and a message such as "Geschafft! Im Eispalast bist du sicher." appears
+- **AND** no chaser waits outside when the player comes back out
+
+#### Scenario: Palace not finished
+- **WHEN** the player reaches the building site before the palace is finished
+- **THEN** the chase continues
+
+### Requirement: Permission counts for one exit
+Permission from Frau Zahl SHALL allow leaving the classroom once. She SHALL say so when giving it, and SHALL remind the player on returning. Mission progress MUST NOT be affected.
+
+#### Scenario: Leaving again without asking
+- **WHEN** the player returns to the classroom after a permitted trip and leaves again without asking
+- **THEN** a chase starts
+
+#### Scenario: Asking again
+- **WHEN** the player talks to Frau Zahl again before leaving
+- **THEN** no chase starts
+
 ### Requirement: Chaser exists only once
 During a chase the chasing character MUST NOT also appear at her usual place. After the chase she SHALL be back there and can be spoken to.
 
