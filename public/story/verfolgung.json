@@ -1,0 +1,40 @@
+{
+  "config": {
+    "startMs": 700,
+    "schrittMs": 200,
+    "schutzMs": 800,
+    "rufMs": 2500,
+    "entwischtMs": 2500
+  },
+  "verfolgungen": {
+    "zahl_klasse": {
+      "ausloeser": { "map": "eg_mathe", "if": { "not": ["darf_raus"] }, "verbraucht": ["darf_raus"] },
+      "verfolger": { "name": "Frau Zahl", "look": "lehrerin" },
+      "ruf": "Hey, hau nicht ab, ich hol dich jetzt!",
+      "anzeige": {
+        "kommt": "Frau Zahl kommt gleich durch die Tür!",
+        "verfolgt": "Frau Zahl verfolgt dich!",
+        "entwischt": "Entwischt!"
+      },
+      "sicher": { "map": "eg_mathe", "node": "jagd_zurueck" },
+      "entwischt": { "set": ["rausgeschlichen"] },
+      "erwischt": { "node": "jagd_erwischt", "map": "eg_mathe", "x": 3, "y": 4, "face": "up" }
+    }
+  },
+  "nodes": {
+    "jagd_erwischt": {
+      "who": { "name": "Frau Zahl", "look": "lehrerin" },
+      "lines": [
+        "Hab ich dich! Puh … warte … ich muss kurz Luft holen.",
+        "Einfach aus dem Unterricht spazieren! In meinen 27 Jahren als Lehrerin habe ich so etwas erst … na gut, ungefähr 400 Mal erlebt.",
+        "Weißt du eigentlich, wie viele Schritte das waren? Ich schon. Ich habe mitgezählt. Das ist ja das Schöne an Mathe!",
+        "Wenn du mal rausmusst, dann frag mich einfach. Ich beiße nicht. Ich rechne nur.",
+        "So, und jetzt gehen wir zusammen zurück. Wir waren gerade bei den Malaufgaben!"
+      ]
+    },
+    "jagd_zurueck": {
+      "who": { "name": "Frau Zahl", "look": "lehrerin" },
+      "lines": ["Ach, da bist du ja wieder! Schön. Dann rechnen wir jetzt weiter."]
+    }
+  }
+}

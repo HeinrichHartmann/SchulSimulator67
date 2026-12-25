@@ -6,6 +6,8 @@ export interface Cond { has?: string[]; not?: string[] }
 
 export interface Effects {
   set?: string[];
+  /** flags to remove (e.g. a permission that has been used up) */
+  unset?: string[];
   give?: Record<string, number>;
   take?: Record<string, number>;
   /** minigame to start once the dialogue is closed (see docs/minispiele.md) */
@@ -63,6 +65,7 @@ export function holds(c?: Cond) {
 export const pickNode = (rules?: TalkRule[]) => rules?.find((r) => holds(r.if))?.node;
 
 export function applyEffects(e: Effects) {
+  e.unset?.forEach((f) => state.flags.delete(f));
   e.set?.forEach((f) => state.flags.add(f));
   for (const [k, n] of Object.entries(e.give ?? {})) state.items[k] = (state.items[k] ?? 0) + n;
   for (const [k, n] of Object.entries(e.take ?? {})) state.items[k] = Math.max(0, (state.items[k] ?? 0) - n);

@@ -9,6 +9,7 @@
 import type Phaser from 'phaser';
 import { TILE, TILE_BY_CHAR, type Dir } from './art';
 import { buildMap, type MapDef } from './maps';
+import { chaseHud, endChase, run as chaseRun, startChase } from './chase';
 import { controls, EV } from './controls';
 import { applyEffects, getStory, holds, missionStatus, palaceStage, state, type DialogNode } from './story';
 import { SwimScene } from './SwimScene';
@@ -97,6 +98,11 @@ export function install(game: Phaser.Game) {
       put(n.def.x, n.def.y, ch);
       legend.push(`${ch}  (${n.def.x},${n.def.y}) ${n.def.name} [${n.def.look}]${n.def.talk ? ' -> ' + (w.rules(n.def.talk) ?? '-') : ''}`);
     });
+    const ch = chaseRun.chase;
+    if (ch?.chaser) {
+      put(ch.chaser.x, ch.chaser.y, '&');
+      legend.unshift(`&  (${ch.chaser.x},${ch.chaser.y}) ${ch.def.verfolger.name} verfolgt dich, Blick ${ch.chaser.face}`);
+    }
     put(w.tx, w.ty, '@');
     legend.unshift(`@  (${w.tx},${w.ty}) Du, Blick ${w.face}`);
     if (def.play) legend.push(`${def.play.tile}  Minispiel "${def.play.id}" (${def.play.label}) wenn man darauf schaut`);
@@ -152,6 +158,8 @@ export function install(game: Phaser.Game) {
       `Flags: ${[...state.flags].join(', ') || '(keine)'}`,
       `Aktionstaste: ${u.targetLabel ?? '(nichts)'}${targetPos()}`,
     ];
+    if (u.chase) out.push(`Verfolgung: ${u.chase.text} [${'#'.repeat(u.chase.level).padEnd(5, '.')}]${chaseRun.frozen ? ' (eingefroren)' : ''}`);
+    if (w0.call?.visible) out.push(`Sprechblase: ${w0.call.text}`);
     if (u.mode === 'dialog') {
       out.push('== DIALOG', `${u.boxName.text}: ${u.boxText.text}`);
       const choices: string[] = u.choiceObjs.length ? (u.node?.choices ?? []).map((c: Any) => c.text) : [];
@@ -196,6 +204,9 @@ export function install(game: Phaser.Game) {
         more: u.lines.length as number,
       } : null,
       bag: u.mode === 'bag',
+      chase: chaseInfo(),
+      /** what the chase display shows (stays a moment with "Entwischt!" after an escape) */
+      chaseHud: (u.chase ? { text: u.chase.text, level: u.chase.level } : null) as { text: string; level: number } | null,
       swim: s ? {
         phase: s.phase as string, air: s.air as number,
         rings: s.rings.filter((r: Any) => r.got).length as number, total: s.rings.length as number,
@@ -205,7 +216,47 @@ export function install(game: Phaser.Game) {
     };
   }
 
+  function chaseInfo() {
+    const c = chaseRun.chase;
+    if (!c) return null;
+    const { def, ...rest } = c;
+    return { ...rest, ...chaseHud()!, door: { ...c.door }, chaser: c.chaser && { ...c.chaser }, frozen: chaseRun.frozen };
+  }
+
   // ---------- actions ----------
+
+  /** Forget the chase including its HUD. */
+  function chaseStop() {
+    endChase();
+    chaseRun.frozen = false;
+    world().hudKey = '';
+    game.events.emit(EV.chase, null);
+  }
+
+  /** Start a chase in the current room as if the player had just come through the trigger room's door. */
+  async function chaseStart(id: string) {
+    const w = world(), here = w.map.def.id;
+    const from = game.cache.json.get('verfolgung').verfolgungen[id]?.ausloeser.map;
+    if (!from) throw new Error(`unknown chase '${id}'`);
+    const exit = mapDef(from)!.exits.find((e) => e.to === here);
+    if (!exit) throw new Error(`no exit from ${from} to ${here}`);
+    startChase(id, here, { x: exit.tx, y: exit.ty });
+    await frames(2);
+  }
+
+  /** Put the chaser on a tile, following and without grace time. */
+  async function chasePlace(x: number, y: number) {
+    const c = chaseRun.chase;
+    if (!c) throw new Error('chase-place: no chase');
+    Object.assign(c, { phase: 'following', waitMs: 0, graceMs: 0, side: null, stuck: false, chaser: { x, y, face: 'down', step: 0 } });
+    await frames(2);
+  }
+
+  /** Advance the chase in fixed 50 ms steps, independent of real time. */
+  async function chaseTick(ms: number) {
+    for (; ms > 0; ms -= 50) world().advanceChase(Math.min(50, ms));
+    await frames(2);
+  }
 
   /** Close dialogue/bag/minigame without side effects (no pending minigame start). */
   function resetUI() {
@@ -244,6 +295,7 @@ export function install(game: Phaser.Game) {
   async function setup(m: Manifest) {
     await waitFor(ready, 10000, 'game ready');
     resetUI();
+    chaseStop();
     state.flags.clear();
     for (const k of Object.keys(state.items)) delete state.items[k];
     m.flags?.forEach((f) => state.flags.add(f));
@@ -258,6 +310,7 @@ export function install(game: Phaser.Game) {
   async function goto(map: string, x: number, y: number, face?: Dir) {
     resetUI();
     const w = world();
+    if (w.map.def.id !== map) chaseStop();
     if (w.map.def.id !== map) return arrive({ map, x, y, face }, false);
     w.tweens.killTweensOf(w.player);
     w.moving = false; w.leaving = false;
@@ -448,6 +501,11 @@ export function install(game: Phaser.Game) {
       case 'step': await step(a[0] as Dir, num(1, 1)); return '';
       case 'walk': await walk(rest); return '';
       case 'wait': await sleep(num(0, 100)!); return '';
+      case 'chase-start': await chaseStart(a[0] ?? 'zahl_klasse'); return '';
+      case 'chase-stop': chaseStop(); await frames(2); return '';
+      case 'chase-place': await chasePlace(num(0)!, num(1)!); return '';
+      case 'chase-freeze': chaseRun.frozen = a[0] !== 'off'; return '';
+      case 'chase-tick': await chaseTick(num(0, 50)!); return '';
       case 'swim-start': await swimStart(num(0)); return '';
       case 'swim-go': await swimGo(); return '';
       case 'swim-rings': await swimRings(num(0, 99)); return '';

@@ -97,6 +97,10 @@ describe('story data', () => {
     for (const n of [1, 2, 3]) check(`bau_${n}`, 'WorldScene build');
     check('bau_kein', 'WorldScene build');
     for (const n of [0, 1, 2, 3]) check(`play_schwimmen_${n}`, 'minigame result');
+    for (const [id, c] of Object.entries(await s.eval(`game.cache.json.get('verfolgung').verfolgungen`))) {
+      check(c.sicher.node, `${id} sicher`);
+      check(c.erwischt.node, `${id} erwischt`);
+    }
     assert.deepEqual(missing, []);
   });
 });

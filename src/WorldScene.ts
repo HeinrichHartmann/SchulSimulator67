@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import { TILE, type Dir } from './art';
-import { buildMap, type BuiltMap, type MapDef, type NpcDef } from './maps';
+import { buildMap, type BuiltMap, type Exit, type MapDef, type NpcDef } from './maps';
+import { chaseConfig, chaseHud, endChase, leaveMap, run, startChase, tick } from './chase';
 import { controls, EV } from './controls';
 import { decorate } from './scenery';
-import { getNode, getStory, holds, onStateChange, palaceStage, pickNode, state, type DialogNode, type TalkRule, type Who } from './story';
+import { applyEffects, getNode, getStory, holds, onStateChange, palaceStage, pickNode, state, type DialogNode, type TalkRule, type Who } from './story';
 
 const STEP_MS = 150; // time to walk one tile
+const MAX_TICK_MS = 100; // a background tab must not make the chaser jump
 const DELTA: Record<Dir, [number, number]> = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 
 interface Arrival {
@@ -38,6 +40,9 @@ export class WorldScene extends Phaser.Scene {
   private palace?: Phaser.GameObjects.Image;
   private bubble!: Phaser.GameObjects.Text;
   private targetKey: string | null = '-';
+  private chaser?: { sprite: Phaser.GameObjects.Sprite; ring: Phaser.GameObjects.Ellipse; x: number; y: number };
+  private call!: Phaser.GameObjects.Text;
+  private hudKey = '';
 
   constructor() {
     super('world');
@@ -51,6 +56,8 @@ export class WorldScene extends Phaser.Scene {
     this.face = data.face ?? 'down';
     this.moving = false;
     this.leaving = false;
+    if (run.chase?.map !== data.map) endChase(); // e.g. debug teleports
+    this.chaser = undefined;
 
     const tm = this.make.tilemap({ tileWidth: TILE, tileHeight: TILE, width: this.map.width, height: this.map.height });
     const ts = tm.addTilesetImage('tiles', 'tiles', TILE, TILE)!;
@@ -79,6 +86,10 @@ export class WorldScene extends Phaser.Scene {
     this.bubble = this.add.text(0, 0, '!', { fontFamily: 'system-ui, sans-serif', fontSize: '11px', fontStyle: 'bold', color: '#2b2135', backgroundColor: '#ffd45a', padding: { x: 4, y: 0 }, resolution: 3 })
       .setOrigin(0.5, 1).setDepth(500).setVisible(false);
     this.tweens.add({ targets: this.bubble, scale: 1.25, duration: 380, yoyo: true, repeat: -1 });
+
+    // floating call of the chaser (no dialogue box, so a held direction keeps working)
+    this.call = this.add.text(0, 0, '', { fontFamily: 'system-ui, sans-serif', fontSize: '8px', fontStyle: 'bold', color: '#302940', backgroundColor: '#fff6dd', padding: { x: 5, y: 3 }, resolution: 4 })
+      .setOrigin(0.5, 1).setDepth(600).setVisible(false);
 
     this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
 
@@ -172,8 +183,9 @@ export class WorldScene extends Phaser.Scene {
     return this.map.solid[y][x] || this.npcs.some((n) => n.def.x === x && n.def.y === y);
   }
 
-  update() {
+  update(_time: number, delta: number) {
     this.refreshTarget();
+    this.updateChase(delta);
     if (this.moving || this.leaving || controls.dialogOpen) return;
     const dir = this.heldDir();
     if (!dir) return;
@@ -205,11 +217,107 @@ export class WorldScene extends Phaser.Scene {
   private checkExit() {
     const exit = this.map.def.exits.find((e) => e.x === this.tx && e.y === this.ty && holds(e.if));
     if (!exit) return;
+    const talk = this.leaveRoom(exit);
+    this.travel({ map: exit.to, x: exit.tx, y: exit.ty, face: exit.face ?? this.face, talk });
+  }
+
+  private travel(to: Arrival) {
     this.leaving = true;
     this.cameras.main.fadeOut(200, 26, 20, 36);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
-      this.scene.restart({ map: exit.to, x: exit.tx, y: exit.ty, face: exit.face ?? this.face } satisfies Arrival);
+    this.cameras.main.once('camerafadeoutcomplete', () => { this.scene.restart(to); });
+  }
+
+  // ---- chase (rules in chase.ts) ----
+
+  /** Start or end a chase when walking through an exit. Returns a dialogue node to play on arrival. */
+  private leaveRoom(exit: Exit): string | undefined {
+    const c = run.chase;
+    if (c) {
+      endChase();
+      if (exit.to === c.def.sicher.map) return c.def.sicher.node;
+      applyEffects(c.def.entwischt);
+      this.hudKey = '';
+      this.game.events.emit(EV.chase, { text: c.def.anzeige.entwischt, level: 0, ms: chaseConfig().entwischtMs });
+      return;
+    }
+    const { start, used } = leaveMap(this.map.def.id, holds);
+    if (used.length) applyEffects({ unset: used });
+    if (!start) return;
+    const { verfolger, ruf } = startChase(start, exit.to, { x: exit.tx, y: exit.ty }).def;
+    const npc = this.npcs.find((n) => n.def.name === verfolger.name);
+    this.showCall(ruf, npc?.sprite ?? this.player);
+  }
+
+  private updateChase(delta: number) {
+    if (!run.frozen) this.advanceChase(Math.min(delta, MAX_TICK_MS));
+    const c = run.chase;
+    if (c?.phase === 'caught' && !controls.dialogOpen && !this.leaving) {
+      // speech is over: back to class, nothing lost
+      const { map, x, y, face } = c.def.erwischt;
+      endChase();
+      this.travel({ map, x, y, face });
+    }
+    this.drawChase();
+  }
+
+  private advanceChase(ms: number) {
+    const c = run.chase;
+    if (!c || c.phase === 'caught' || this.leaving || controls.dialogOpen) return;
+    tick(ms, {
+      player: { x: this.tx, y: this.ty },
+      blocked: (x, y) => this.blocked(x, y) || this.map.def.exits.some((e) => e.x === x && e.y === y),
     });
+    if ((c.phase as string) !== 'caught') return;
+    this.walkPointer = null;
+    this.say(c.def.erwischt.node, c.def.verfolger);
+  }
+
+  /** Bring sprite, call and HUD in line with the chase state. */
+  private drawChase() {
+    if (this.leaving) return; // keep the last picture while fading out
+    const c = run.chase;
+    const hud = chaseHud();
+    const key = hud ? `${hud.text}|${hud.level}` : '';
+    if (key !== this.hudKey) {
+      this.hudKey = key;
+      this.game.events.emit(EV.chase, hud);
+    }
+
+    const at = c?.chaser;
+    if (!c || !at) {
+      this.chaser?.sprite.destroy();
+      this.chaser?.ring.destroy();
+      this.chaser = undefined;
+    } else {
+      const px = at.x * TILE + 8, py = at.y * TILE + 8;
+      if (!this.chaser) {
+        const ring = this.add.ellipse(px, py + 6, 18, 9, 0xffa63d, 0.35).setStrokeStyle(1.5, 0xff8a1f).setDepth(0.5);
+        this.chaser = { sprite: this.add.sprite(px, py, 'chars'), ring, x: at.x, y: at.y };
+      }
+      const s = this.chaser;
+      s.sprite.setFrame(`${c.def.verfolger.look}-${at.face}-${at.step}`).setDepth(at.y + 0.4);
+      // when she catches the player she stops in front instead of covering them
+      if (c.phase !== 'caught' && (s.x !== at.x || s.y !== at.y)) {
+        s.x = at.x;
+        s.y = at.y;
+        this.tweens.killTweensOf(s.sprite);
+        this.tweens.add({ targets: s.sprite, x: px, y: py, duration: chaseConfig().schrittMs });
+      }
+      s.ring.setPosition(s.sprite.x, s.sprite.y + 6);
+    }
+
+    const text = !c || c.phase === 'caught' ? '' : c.callMs > 0 ? c.def.ruf : c.stuck ? '?' : '';
+    if (c && text) this.showCall(text, this.chaser?.sprite ?? { x: c.door.x * TILE + 8, y: c.door.y * TILE + 8 });
+    else this.call.setVisible(false);
+  }
+
+  /** Speech bubble above a spot, kept inside the visible part of the room. */
+  private showCall(text: string, at: { x: number; y: number }) {
+    const view = this.cameras.main.worldView, b = this.call;
+    b.setText(text).setVisible(true);
+    const half = b.width / 2 + 2;
+    const x = view.width > half * 2 ? Phaser.Math.Clamp(at.x, view.x + half, view.right - half) : view.centerX;
+    b.setPosition(x, Math.max(at.y - 9, view.y + b.height + 2));
   }
 
   private setupSite() {

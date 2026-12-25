@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Dir } from './art';
+import { METER } from './chase';
 import { controls, EV } from './controls';
 import { applyEffects, getNode, getStory, missionStatus, onStateChange, state, type Choice, type DialogNode } from './story';
 
@@ -40,6 +41,10 @@ export class UIScene extends Phaser.Scene {
   private keyPill!: Phaser.GameObjects.Text;
   private targetLabel: string | null = null;
   private touch = false;
+  private chase: { text: string; level: number } | null = null;
+  private chaseBox!: Phaser.GameObjects.Graphics;
+  private chaseText!: Phaser.GameObjects.Text;
+  private chaseTimer?: Phaser.Time.TimerEvent;
   private padPointer: number | null = null;
   // layout (screen px), recomputed on resize
   private padC = { x: 0, y: 0, r: 0 };
@@ -60,6 +65,8 @@ export class UIScene extends Phaser.Scene {
       .setText(this.touch ? 'Steuerkreuz: laufen   ·   A: Aktion (sprechen, untersuchen, bauen)' : 'Pfeiltasten / WASD: laufen   •   I: Rucksack');
     this.time.delayedCall(14000, () => { this.hintOn = false; this.layout(); });
     this.tracker = txt(13, '#e9f7ff').setBackgroundColor('#23213bdd').setPadding(10, 6, 10, 6).setLineSpacing(3);
+    this.chaseBox = this.add.graphics();
+    this.chaseText = txt(16, '#ffe9c4').setFontStyle('bold');
     // star counter: the currency, always visible (like coins in Mario)
     this.starText = txt(22, '#ffe27a').setFontStyle('bold').setOrigin(1, 0.5)
       .setBackgroundColor('#23213bdd').setPadding(40, 5, 14, 5);
@@ -156,6 +163,12 @@ export class UIScene extends Phaser.Scene {
       this.targetLabel = label;
       this.layout();
     });
+    this.game.events.on(EV.chase, (c: { text: string; level: number; ms?: number } | null) => {
+      this.chaseTimer?.remove();
+      this.chase = c;
+      if (c?.ms) this.chaseTimer = this.time.delayedCall(c.ms, () => { this.chase = null; this.layout(); });
+      this.layout();
+    });
     this.scale.on('resize', () => this.layout());
     this.layout();
     this.refreshHud();
@@ -172,7 +185,8 @@ export class UIScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const u = Math.min(width, height);
     const quiet = this.mode === 'none' && !controls.minigame;
-    this.tracker.setWordWrapWidth(Math.min(width - 90, 320)).setPosition(10, 62).setVisible(quiet);
+    this.tracker.setWordWrapWidth(Math.min(width - 90, 320)).setPosition(10, 62).setVisible(quiet && !this.chase);
+    this.drawChase(quiet);
     const hintY = this.touch && height > width ? 62 + this.tracker.height + 30 : this.touch ? height - 26 : height - 76;
     this.hint.setPosition(width / 2, hintY).setVisible(quiet && this.hintOn)
       .setScale(Math.min(1, (width - 12) / this.hint.width));
@@ -206,6 +220,20 @@ export class UIScene extends Phaser.Scene {
     this.roomTag.setPosition(width / 2, 8).setScale(Math.min(1, (width - 100) / Math.max(1, this.roomTag.width)));
     this.drawPad();
     if (this.mode === 'dialog') this.drawBox();
+  }
+
+  /** Chase display in place of the mission tracker: text plus a meter in warm orange. */
+  private drawChase(quiet: boolean) {
+    const g = this.chaseBox.clear(), t = this.chaseText, c = this.chase;
+    t.setVisible(quiet && !!c);
+    if (!quiet || !c) return;
+    t.setWordWrapWidth(Math.min(this.scale.width - 110, 320)).setText(c.text).setPosition(22, 70);
+    const seg = 28, gap = 4;
+    const w = Math.max(t.width, METER * (seg + gap) - gap) + 24, h = t.height + 34;
+    g.fillStyle(0x23213b, 0.92).fillRoundedRect(10, 62, w, h, 10).lineStyle(2, 0xffa63d).strokeRoundedRect(10, 62, w, h, 10);
+    for (let i = 0; i < METER; i++) {
+      g.fillStyle(i < c.level ? 0xffa63d : 0x4a4668).fillRoundedRect(22 + i * (seg + gap), 62 + h - 20, seg, 10, 4);
+    }
   }
 
   private drawPad() {

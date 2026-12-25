@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { makeCharacters, makeItems, makePalace, makeSwimArt, makeTileset } from './art';
 import { initStory, presetFromUrl, type Story } from './story';
+import { initChases, type ChaseData } from './chase';
 import type { WorldDef } from './maps';
 
 // Loads world.json, then every map listed in it; generates art; starts the game.
@@ -12,6 +13,7 @@ export class BootScene extends Phaser.Scene {
   preload() {
     this.load.json('world', 'maps/world.json');
     this.load.json('story', 'story/eispalast.json');
+    this.load.json('verfolgung', 'story/verfolgung.json');
     this.load.json('mini:schwimmen', 'minigames/schwimmen.json');
     this.load.on('filecomplete-json-world', (_key: string, _type: string, data: WorldDef) => {
       for (const id of data.maps) this.load.json(`map:${id}`, `maps/${id}.json`);
@@ -24,7 +26,14 @@ export class BootScene extends Phaser.Scene {
     makeItems(this);
     makePalace(this);
     makeSwimArt(this);
-    initStory(this.cache.json.get('story') as Story);
+    const story = this.cache.json.get('story') as Story;
+    const chases = this.cache.json.get('verfolgung') as ChaseData;
+    for (const [id, node] of Object.entries(chases.nodes)) {
+      if (story.nodes[id]) console.warn(`duplicate dialogue node '${id}' in verfolgung.json`);
+      story.nodes[id] = node;
+    }
+    initStory(story);
+    initChases(chases);
     presetFromUrl();
     const world = this.cache.json.get('world') as WorldDef;
     // dev: ?start=map,x,y[&talk=nodeId] jumps somewhere; ?flags=..&items=..&nofade

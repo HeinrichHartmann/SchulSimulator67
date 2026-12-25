@@ -23,6 +23,7 @@ export const EV = {
   target: 'target', // world -> UI: label of what the action key would do now (or null)
   ready: 'ui-ready', // UI -> world: UI scene is up
   room: 'room', // world -> UI: room display name
+  chase: 'chase', // world -> UI: { text, level 0..5, ms? } while chased (ms: hide by itself), null when over
   play: 'play', // UI -> world: start a minigame by id (after a dialogue with a `play` effect)
   miniDone: 'mini-done', // minigame -> world: { id, score 0..3, finished }
 };
