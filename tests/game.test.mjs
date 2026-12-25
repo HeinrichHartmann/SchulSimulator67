@@ -100,6 +100,8 @@ describe('story data', () => {
     for (const [id, c] of Object.entries(await s.eval(`game.cache.json.get('verfolgung').verfolgungen`))) {
       check(c.sicher.node, `${id} sicher`);
       check(c.erwischt.node, `${id} erwischt`);
+      const ids = await maps();
+      for (const z of c.zuflucht) assert.ok(ids.includes(z.map), `${id} zuflucht: ${z.map}`);
     }
     assert.deepEqual(missing, []);
   });

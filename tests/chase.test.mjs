@@ -18,6 +18,74 @@ const sneakOut = async (m = {}) => {
 };
 const until = (expr) => s.eval(`window.__game.waitFor(() => ${expr}, 3000, ${JSON.stringify(expr)})`);
 
+// Real input events, as a player makes them
+const KEYS = { ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, Space: 32, Digit1: 49, Digit2: 50, Digit3: 51 };
+const key = async (code, times = 1) => {
+  const e = { code, key: code, windowsVirtualKeyCode: KEYS[code] };
+  for (let n = 0; n < times; n++) {
+    await s.send('Input.dispatchKeyEvent', { type: 'keyDown', ...e });
+    await s.run('wait 60');
+    await s.send('Input.dispatchKeyEvent', { type: 'keyUp', ...e });
+    await s.run('wait 200'); // one tap is one tile
+  }
+};
+const click = async (x, y) => {
+  for (const type of ['mousePressed', 'mouseReleased']) await s.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  await s.run('wait 100');
+};
+const center = (n) => s.eval(`(() => { const r = game.scene.getScene('ui').choiceObjs[${n}].rect; return [r.centerX, r.centerY]; })()`);
+
+describe('asking Frau Zahl, with real keyboard and mouse input', () => {
+  const FRONT = { map: 'eg_mathe', x: 7, y: 2, face: 'down' };
+  /** Turn to her from the aisle, talk, answer, click the dialogue away, walk out of the door. */
+  const askAndLeave = async (answer) => {
+    await s.run('goto eg_mathe 8 2 down');
+    await key('ArrowUp');
+    await key('Space');
+    await answer();
+    for (let n = 0; n < 6 && (await s.info()).dialog; n++) await key('Space');
+    await key('ArrowLeft');
+    await key('ArrowDown', 7);
+    await s.run('wait 700');
+    return s.info();
+  };
+
+  for (const [name, answer] of [
+    ['Klo, number key', () => key('Digit1')],
+    ['Hausaufgaben, number key', () => key('Digit2')],
+    ['Klo, space', () => key('Space')],
+    ['Hausaufgaben, mouse', async () => click(...await center(1))],
+  ]) {
+    test(`${name}: no chase`, async () => {
+      await s.setup(FRONT);
+      const i = await askAndLeave(answer);
+      assert.equal(i.map, 'eg_flur');
+      assert.equal(i.chase, null);
+      assert.equal(i.chaseHud, null);
+    });
+  }
+
+  test('"Mir ist langweilig" is no permission', async () => {
+    await s.setup(FRONT);
+    assert.ok((await askAndLeave(() => key('Digit3'))).chase);
+  });
+
+  test('coming back she reminds you to ask; asking again works, also after the mission', async () => {
+    await s.setup(FRONT);
+    await askAndLeave(() => key('Digit1'));
+    await key('ArrowUp', 7); // back in
+    let i = await s.info();
+    assert.equal(i.map, 'eg_mathe');
+    assert.match(await s.describe(), /Sprechblase: .*wieder fragen/);
+    i = await askAndLeave(async () => assert.match((await s.info()).dialog.line, /einmal darfst du/));
+    assert.deepEqual([i.map, i.chase], ['eg_flur', null]);
+
+    await s.setup({ ...FRONT, flags: ['erlaubnis', 'palast_betreten'] });
+    i = await askAndLeave(async () => {});
+    assert.deepEqual([i.map, i.chase], ['eg_flur', null]);
+  });
+});
+
 describe('chase: Frau Zahl', () => {
   test('leaving without permission: call, delay, then she appears at the door', async () => {
     let i = await sneakOut();
@@ -182,6 +250,36 @@ describe('chase: Frau Zahl', () => {
         await s.run('chase-tick 200');
       }
     }
+  });
+
+  test('the finished Eispalast is a safe place, an unfinished one is not', async () => {
+    const toPalace = async (stages) => {
+      await s.setup({ map: 'eg_flur', x: 11, y: 7, face: 'down', flags: stages.map((n) => `palast_${n}`) });
+      await s.run('chase-freeze on');
+      await s.run('chase-start');
+      await s.run('chase-place 11 5');
+      await s.run('step down');
+      await s.run('goto schulhof 12 17 up');
+      await s.run('chase-tick 1000');
+      await s.run('step up');
+      return s.info();
+    };
+    let i = await toPalace([1, 2]);
+    assert.deepEqual([i.map, i.chase.phase], ['schulhof', 'following']);
+
+    i = await toPalace([1, 2, 3]);
+    assert.equal(i.map, 'eispalast');
+    assert.equal(i.chase, null);
+    assert.ok(i.flags.includes('rausgeschlichen'), 'counts as an escape');
+    assert.match(i.dialog.line, /Eispalast/, 'welcome dialogue first');
+    await s.run('wait 2700');
+    await s.run('skip');
+    assert.match((await s.info()).chaseHud.text, /Eispalast bist du sicher/, 'message is still there after the dialogue');
+    await until(`__game.info().chaseHud === null`);
+    await s.run('step down');
+    await s.run('chase-tick 10000');
+    i = await s.info();
+    assert.deepEqual([i.map, i.chase, i.chaseHud], ['schulhof', null, null]);
   });
 
   test('caught in the yard: back in the classroom', async () => {

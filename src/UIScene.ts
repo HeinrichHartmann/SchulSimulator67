@@ -44,7 +44,7 @@ export class UIScene extends Phaser.Scene {
   private chase: { text: string; level: number } | null = null;
   private chaseBox!: Phaser.GameObjects.Graphics;
   private chaseText!: Phaser.GameObjects.Text;
-  private chaseTimer?: Phaser.Time.TimerEvent;
+  private chaseMs = 0; // time until the chase message hides by itself (0: stays)
   private padPointer: number | null = null;
   // layout (screen px), recomputed on resize
   private padC = { x: 0, y: 0, r: 0 };
@@ -164,9 +164,8 @@ export class UIScene extends Phaser.Scene {
       this.layout();
     });
     this.game.events.on(EV.chase, (c: { text: string; level: number; ms?: number } | null) => {
-      this.chaseTimer?.remove();
       this.chase = c;
-      if (c?.ms) this.chaseTimer = this.time.delayedCall(c.ms, () => { this.chase = null; this.layout(); });
+      this.chaseMs = c?.ms ?? 0;
       this.layout();
     });
     this.scale.on('resize', () => this.layout());
@@ -175,6 +174,14 @@ export class UIScene extends Phaser.Scene {
     controls.uiReady = true;
     if (new URLSearchParams(location.search).has('bag')) this.openBag(); // dev: ?bag
     this.game.events.emit(EV.ready);
+  }
+
+  update(_time: number, delta: number) {
+    if (!this.chaseMs || this.mode !== 'none' || controls.minigame) return; // hidden right now, so do not count
+    this.chaseMs = Math.max(0, this.chaseMs - delta);
+    if (this.chaseMs) return;
+    this.chase = null;
+    this.layout();
   }
 
   private inCircle(p: { x: number; y: number }, c: { x: number; y: number; r: number }, scale = 1) {

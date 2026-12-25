@@ -24,8 +24,11 @@ export interface ChaseConfig {
 }
 
 export interface ChaseDef {
-  /** leaving `map` while `if` holds starts the chase; every exit uses up the flags in `verbraucht` */
-  ausloeser: { map: string; if?: Cond; verbraucht?: string[] };
+  /**
+   * Leaving `map` while `if` holds starts the chase; every exit uses up the flags in `verbraucht`.
+   * `erinnerung`: what the chaser calls when the player comes back from a permitted trip.
+   */
+  ausloeser: { map: string; if?: Cond; verbraucht?: string[]; erinnerung?: string };
   verfolger: { name: string; look: string };
   ruf: string;
   /** call when she comes through the next door */
@@ -33,6 +36,8 @@ export interface ChaseDef {
   anzeige: { kommt: string; verfolgt: string; abgehaengt: string; entwischt: string };
   /** entering this map ends the chase peacefully */
   sicher: { map: string; node: string };
+  /** safe places: getting in there ends the chase as an escape, with this message */
+  zuflucht?: { map: string; text: string }[];
   /** story flags set after an escape */
   entwischt: { set?: string[] };
   /** speech, then the place where the player is brought back to */
@@ -98,6 +103,12 @@ export function leaveMap(map: string, holds: (c?: Cond) => boolean): { start: st
     start: rules.find(([, d]) => holds(d.ausloeser.if))?.[0] ?? null,
     used: rules.flatMap(([, d]) => d.ausloeser.verbraucht ?? []),
   };
+}
+
+/** Who calls what when the player walks into `map` without being chased (permission is used up). */
+export function reminder(map: string): { name: string; text: string } | null {
+  const d = Object.values(data.verfolgungen).find((v) => v.ausloeser.map === map && v.ausloeser.erinnerung);
+  return d ? { name: d.verfolger.name, text: d.ausloeser.erinnerung! } : null;
 }
 
 /** Start chase `id` in room `map`; the chaser will appear at `door`. A running chase continues. */
