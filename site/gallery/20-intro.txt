@@ -1,0 +1,29 @@
+== WORLD: eg_mathe "Klassenzimmer Mathe" (14x10)
+    0         1   
+    01234567890123
+  0 ##W##BBBB##W##
+  1 #P....K.1...P#
+  2 #............#
+  3 #.tt.tt.tt.tt#
+  4 #.h@.hh.hh.hh#
+  5 #..........2.#
+  6 #.tt.tt.tt.tt#
+  7 #.hh.hh.hh.hh#
+  8 #R..........R#
+  9 #######>######
+-- Legende:
+  @  (3,4) Du, Blick up
+  >  (7,9) Ausgang -> eg_flur (6,1)
+  1  (8,1) Frau Zahl [lehrerin] -> zahl_start
+  2  (11,5) Mia [kind1]
+  Kacheln (* = fest): #=Wand* W=Fenster* B=Tafel* P=Pflanze* .=Holzboden K=Lehrerpult* t=Schultisch* h=Stuhl R=Regal* D=Tür
+== HUD
+Raum: Klassenzimmer Mathe
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)
+== DIALOG
+Du: Mathestunde. Frau Zahl rechnet an der Tafel und rechnet und rechnet ...
+  [▼ weiter] (2 Zeile(n) mehr)

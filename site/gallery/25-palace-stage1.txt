@@ -1,0 +1,39 @@
+== WORLD: schulhof "Schulhof & Schulgarten" (26x19)
+    0         1         2     
+    01234567890123456789012345
+  0 #W#W#W#W#W##>>##W#W#W#W#W#
+  1 GG::::::::::::::::::::::GG
+  2 G:::::::::1::::::::::::::G
+  3 Z;;;;;;;Z:::::::Z~~~OO~~~Z
+  4 Z;bb;bb;Z:::::::Z~~~~~~~~Z
+  5 Z;;;;;;;Z:::::::Z~~~~~~~~Z
+  6 Z;bb;bb;Z:::::::Z~~~~~~~~Z
+  7 Z;;;;;;;;:::::::;---2----Z
+  8 Z;bb;bb;Z:::::::Z~~~~~~~~Z
+  9 Z;;;;;;;Z:::::::Z~~~~~~~~Z
+ 10 Z;FF;FF;Z:::::::Z~~~~~~~~Z
+ 11 ZZZZZZZZZ:::::::Z~~~OO~~~Z
+ 12 :::::::::::Q@::::ZZZZZZZZZ
+ 13 G;;;F;;;;;%%%%%;;;;;;F;;;G
+ 14 G;;;;;3;;;%%%%%;;;;;;;;;;G
+ 15 G;F;;;;;;;%%%%%;;;;;;;F;;G
+ 16 G;;;;;;;;;%%x%%;;;;;;;;;;G
+ 17 GG;;P;;;;;;;;;;;;;;;P;;;GG
+ 18 GGGGGGGGGGGGGGGGGGGGGGGGGG
+-- Legende:
+  @  (12,12) Du, Blick down
+  %  Bauplatz Eispalast (10,13 5x4), Stufe 1/3
+  >  (12,0) Ausgang -> eg_flur (10,7)
+  >  (13,0) Ausgang -> eg_flur (11,7)
+  x  (12,16) Ausgang -> eispalast (6,6) [zu: {"has":["palast_3"]}]
+  1  (10,2) Herr Besen [hausmeister]
+  2  (20,7) Lea [kind1]
+  3  (6,14) Herr Kreide [lehrer]
+  Kacheln (* = fest): #=Wand* W=Fenster* D=Tür G=Baum* :=Pflaster Z=Zaun* ;=Gras ~=Sportplatz O=Tor* b=Beet* -=Mittellinie F=Blumen Q=Bank* P=Pflanze*
+== HUD
+Raum: Schulhof & Schulgarten
+Mission: Der Eispalast: Geh auf den Schulhof und baue mit den Eisblöcken den Eispalast. (1/3)
+Sterne: 0
+Rucksack: Eisblock x2
+Flags: erlaubnis, found_lehrerzimmer, found_sekretariat, found_direktion, palast_1
+Aktionstaste: Bauen auf (12,13)

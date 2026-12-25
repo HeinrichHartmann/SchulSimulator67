@@ -1,0 +1,25 @@
+== WORLD: og_kunst "Klassenzimmer Kunst" (14x10)
+    0         1   
+    01234567890123
+  0 ##W##AAAA##W##
+  1 #E.E.E.1..RR.#
+  2 #............#
+  3 #.tt..tt..tt.#
+  4 #.hh..hh..hh.#
+  5 #............#
+  6 #.tt..tt..tt.#
+  7 #.hh..hh..hh.#
+  8 #P...@......P#
+  9 #####>########
+-- Legende:
+  @  (5,8) Du, Blick up
+  >  (5,9) Ausgang -> og_flur (5,1)
+  1  (7,1) Frau Pinsel [lehrerin]
+  Kacheln (* = fest): #=Wand* W=Fenster* A=Bild* E=Staffelei* .=Holzboden R=Regal* t=Schultisch* h=Stuhl P=Pflanze* D=Tür
+== HUD
+Raum: Klassenzimmer Kunst
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)

@@ -1,0 +1,24 @@
+== WORLD: eg_direktion "Büro der Direktion" (12x9)
+    0         1 
+    012345678901
+  0 ##W##AA##W##
+  1 #?_R__K__R_#
+  2 #__________#
+  3 #__tttt____#
+  4 #__hhhh____#
+  5 #__________#
+  6 #_P______P_#
+  7 #_____@____#
+  8 ######>#####
+-- Legende:
+  @  (6,7) Du, Blick up
+  ?  (1,1) untersuchbar -> dir_regal
+  >  (6,8) Ausgang -> eg_flur (16,1)
+  Kacheln (* = fest): #=Wand* W=Fenster* A=Bild* R=Regal* _=Teppich K=Lehrerpult* t=Schultisch* h=Stuhl P=Pflanze* D=Tür
+== HUD
+Raum: Büro der Direktion
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)

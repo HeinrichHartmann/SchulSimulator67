@@ -1,0 +1,27 @@
+== MINISPIEL schwimmen: Level 0 "Das tiefe Becken"
+phase: play   Luft: 14.4/15s   Ringe: 1/3
+banner: "Tauch!"
+Spieler: (11.50,1.50) Blick down
+  0 ################
+  1 #..........@...#
+  2 #...........f..#
+  3 #..#..#######..#
+  4 #..#..#.Rf.....#
+  5 #..#..#........#
+  6 #..#..#..####..#
+  7 #.....#..#..#..#
+  8 #.....#..#R.#..#
+  9 #..#..#..#..#..#
+ 10 #........#.....#
+ 11 #........#.....#
+ 12 ################
+-- Legende: @ Du, R Ring, f Fisch, # Fels, . Wasser
+  Ringe: (11,1) geholt, (8,4), (10,8)
+  Fische: (12.5,2.5) h, (9.5,4.5) h
+== HUD
+Raum: Schwimmbad
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)

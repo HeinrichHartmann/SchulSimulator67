@@ -1,0 +1,26 @@
+== WORLD: eispalast "Der Eispalast" (14x8)
+    0         1   
+    01234567890123
+  0 IIIIIIIIIIIIII
+  1 IciiiiJiiiiicI
+  2 IiiiiiiiiiiiiI
+  3 Iiciii1iiiiciI
+  4 IiiiiiiiiiiiiI
+  5 IiciiiiiiiiciI
+  6 Iiiiii@iiiiiiI
+  7 IIIIII>IIIIIII
+-- Legende:
+  @  (6,6) Du, Blick up
+  >  (6,7) Ausgang -> schulhof (12,17)
+  1  (6,3) Flocke [schneemann] -> flocke_hallo
+  Kacheln (* = fest): I=Eiswand* c=Eiskristall* i=Eisboden J=Eisthron* j=Eistor
+== HUD
+Raum: Der Eispalast
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: palast_1, palast_2, palast_3, palast_betreten
+Aktionstaste: (nichts)
+== DIALOG
+Du: Wahnsinn! Alles glitzert und funkelt. Das ist dein eigener Eispalast!
+  [▼ weiter]

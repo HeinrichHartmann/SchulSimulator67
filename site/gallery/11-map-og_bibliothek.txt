@@ -1,0 +1,26 @@
+== WORLD: og_bibliothek "Bibliothek" (14x10)
+    0         1   
+    01234567890123
+  0 ##W##W##W##W##
+  1 #RRRR_RRRR_RR#
+  2 #____________#
+  3 #_RR_RR_RR___#
+  4 #____________#
+  5 #_RR_RR_RR_P_#
+  6 #___2________#
+  7 #_tt___K1____#
+  8 #P_hh_____@_P#
+  9 ##########>###
+-- Legende:
+  @  (10,8) Du, Blick up
+  >  (10,9) Ausgang -> og_flur (14,1)
+  1  (8,7) Frau Seite [bibliothekarin]
+  2  (4,6) Ben [kind2]
+  Kacheln (* = fest): #=Wand* W=Fenster* R=Regal* _=Teppich P=Pflanze* t=Schultisch* K=Lehrerpult* h=Stuhl D=Tür
+== HUD
+Raum: Bibliothek
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)

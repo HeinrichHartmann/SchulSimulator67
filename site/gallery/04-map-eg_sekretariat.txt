@@ -1,0 +1,24 @@
+== WORLD: eg_sekretariat "Sekretariat" (12x9)
+    0         1 
+    012345678901
+  0 ##W######W##
+  1 #R.R..?..M.#
+  2 #..........#
+  3 #.tt....tt.#
+  4 #.hh....hh.#
+  5 #..........#
+  6 #..........#
+  7 #P....@...P#
+  8 ######>#####
+-- Legende:
+  @  (6,7) Du, Blick up
+  ?  (6,1) untersuchbar -> sek_pult
+  >  (6,8) Ausgang -> eg_flur (9,1)
+  Kacheln (* = fest): #=Wand* W=Fenster* R=Regal* .=Holzboden K=Lehrerpult* M=Kaffeemaschine* t=Schultisch* h=Stuhl P=Pflanze* D=Tür
+== HUD
+Raum: Sekretariat
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)

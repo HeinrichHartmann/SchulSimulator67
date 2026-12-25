@@ -1,7 +1,8 @@
 // Serves tests/gallery (PNG + ASCII text pairs from `npm run gallery`) as a simple web page.
 // Usage: npm run gallery:view [-- --port 5174]. Binds to all interfaces (LAN + Tailscale).
+//        npm run gallery:export  writes a static copy to site/gallery/ (published on GitHub Pages).
 import { createServer } from 'node:http';
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, mkdirSync, copyFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +23,16 @@ function page() {
 figure{margin:0;background:#272441;border-radius:10px;padding:10px}img{width:100%;image-rendering:pixelated;border-radius:6px}
 figcaption{margin:6px 0;font-weight:bold}pre{font:11px/1.2 ui-monospace,monospace;overflow:auto;background:#17162d;padding:8px;border-radius:6px}</style>
 <h1>SchulSimulator67 Galerie (${names.length} Bilder)</h1><div class="g">${cards.join('')}</div>`;
+}
+
+if (process.argv.includes('--export')) {
+  const out = fileURLToPath(new URL('../site/gallery/', import.meta.url));
+  mkdirSync(out, { recursive: true });
+  for (const f of readdirSync(out)) if (/\.(png|txt)$/.test(f)) unlinkSync(join(out, f));
+  for (const f of readdirSync(dir)) if (/\.(png|txt)$/.test(f)) copyFileSync(join(dir, f), join(out, f));
+  writeFileSync(join(out, 'index.html'), page());
+  console.log(`exported to ${out}`);
+  process.exit(0);
 }
 
 createServer((req, res) => {

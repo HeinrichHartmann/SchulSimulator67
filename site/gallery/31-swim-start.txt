@@ -1,0 +1,27 @@
+== MINISPIEL schwimmen: Level 0 "Das tiefe Becken"
+phase: ready   Luft: 15.0/15s   Ringe: 0/3
+banner: "Tief Luft holen!"
+Spieler: (1.50,1.50) Blick down
+  0 ################
+  1 #@.........R...#
+  2 #............f.#
+  3 #..#..#######..#
+  4 #..#..#.R.f....#
+  5 #..#..#........#
+  6 #..#..#..####..#
+  7 #.....#..#..#..#
+  8 #.....#..#R.#..#
+  9 #..#..#..#..#..#
+ 10 #........#.....#
+ 11 #........#.....#
+ 12 ################
+-- Legende: @ Du, R Ring, f Fisch, # Fels, . Wasser
+  Ringe: (11,1), (8,4), (10,8)
+  Fische: (13.5,2.5) h, (10.5,4.5) h
+== HUD
+Raum: Schwimmbad
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)

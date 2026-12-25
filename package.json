@@ -11,7 +11,8 @@
     "probe": "node scripts/probe.mjs",
     "gallery": "node scripts/gallery.mjs",
     "browser": "node scripts/browser.mjs",
-    "gallery:view": "node scripts/gallery-view.mjs"
+    "gallery:view": "node scripts/gallery-view.mjs",
+    "gallery:export": "node scripts/gallery-view.mjs --export"
   },
   "dependencies": {
     "phaser": "^4.3.0"

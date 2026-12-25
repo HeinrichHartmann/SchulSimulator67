@@ -1,0 +1,30 @@
+== WORLD: schwimmbad "Schwimmbad" (24x14)
+    0         1         2   
+    012345678901234567890123
+  0 ##W##W##W##W##W##W##W##W
+  1 #,UU,UU,UU,,,,,,,,,,,,,#
+  2 #,,,,,,,,,,,,,,,,,,,,,,#
+  3 #,wwwwwwwwwwwwww,,qqqq,#
+  4 #,wwwwwwwwwwwwww,,qqqq,#
+  5 #,wwwwwwwwwwwwww,,qqqq,#
+  6 #,wwwwwwwwwwwwww,,,,,,,#
+  7 #,wwwwwwwwwwwwww,,,,,,,#
+  8 #,wwwwwwwwwwwwww,,,1,,,#
+  9 #,,,,,,,,,,,,,,,,,,,,,,#
+ 10 #,,,,,,,,,,,,,,,,,,,,,,#
+ 11 #P,,,,,,,,,,,,,,,,,,,,P#
+ 12 #,,,,,,,,,,@,,,,,,,,,,,#
+ 13 ###########>############
+-- Legende:
+  @  (11,12) Du, Blick up
+  >  (11,13) Ausgang -> eg_flur (3,1)
+  1  (19,8) Herr Platsch [bademeister] -> bm_hallo
+  w  Minispiel "schwimmen" (Springen) wenn man darauf schaut
+  Kacheln (* = fest): #=Wand* W=Fenster* ,=Fliesen U=Dusche* w=Wasser* q=Planschbecken* P=Pflanze* D=Tür
+== HUD
+Raum: Schwimmbad
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)

@@ -96,3 +96,4 @@ Add `test(...)` blocks to `tests/game.test.mjs` (one shared browser session; `s.
 Static data checks that need no browser can read `public/` directly.
 
 - Gallery view: `npm run gallery:view` serves `tests/gallery` on port 5174 (all interfaces).
+- Publish: `npm run gallery && npm run gallery:export`, then commit `site/` and push (GitHub Pages serves `site/`).

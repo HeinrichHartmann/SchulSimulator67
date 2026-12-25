@@ -1,0 +1,32 @@
+== WORLD: eg_flur "Erdgeschoss – Eingangshalle" (24x9)
+    0         1         2   
+    012345678901234567890123
+  0 ###>##>##>###>##>##>>###
+  1 #P,,,,,,,,,,,,,,,,,,,,P#
+  2 #,,,,,,,,,,,,,,,,,,,,,,#
+  3 #X,,,,,,,,,,,,,,,,,,,,X#
+  4 #X,,,,,,,,,Q,,,,1,,,,,X#
+  5 #X,,,,,,,,@,,,,,,,,,,,X#
+  6 #,,,,,,,,,,,,,,,,,,,,,,#
+  7 #P,,,,,,,,,,,,,,,,,,,,P#
+  8 ##A#######>>#######A####
+-- Legende:
+  @  (10,5) Du, Blick down
+  >  (6,0) Ausgang -> eg_mathe (7,8)
+  >  (13,0) Ausgang -> eg_lehrerzimmer (6,7)
+  >  (19,0) Ausgang -> og_flur (19,6)
+  >  (20,0) Ausgang -> og_flur (20,6)
+  >  (10,8) Ausgang -> schulhof (12,1)
+  >  (11,8) Ausgang -> schulhof (13,1)
+  >  (9,0) Ausgang -> eg_sekretariat (6,7)
+  >  (16,0) Ausgang -> eg_direktion (6,7)
+  >  (3,0) Ausgang -> schwimmbad (11,12)
+  1  (16,4) Ben [kind2]
+  Kacheln (* = fest): #=Wand* D=Tür T=Treppe hoch P=Pflanze* ,=Fliesen X=Spind* Q=Bank* A=Bild*
+== HUD
+Raum: Erdgeschoss – Eingangshalle
+Mission: Der Eispalast: Finde drei Eisblöcke: im Lehrerzimmer, im Sekretariat und bei der Direktion. (0/3)
+Sterne: 2
+Rucksack: Eisblock x3  [offen]
+Flags: erlaubnis
+Aktionstaste: (nichts)

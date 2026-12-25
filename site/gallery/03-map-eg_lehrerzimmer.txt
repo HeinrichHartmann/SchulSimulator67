@@ -1,0 +1,24 @@
+== WORLD: eg_lehrerzimmer "Lehrerzimmer" (12x9)
+    0         1 
+    012345678901
+  0 ##W######W##
+  1 #R_RR___?_P#
+  2 #__________#
+  3 #__tttt____#
+  4 #__tttt__Q_#
+  5 #__hhhh____#
+  6 #__________#
+  7 #P____@___P#
+  8 ######>#####
+-- Legende:
+  @  (6,7) Du, Blick up
+  ?  (8,1) untersuchbar -> lz_kaffee
+  >  (6,8) Ausgang -> eg_flur (13,1)
+  Kacheln (* = fest): #=Wand* W=Fenster* R=Regal* _=Teppich M=Kaffeemaschine* P=Pflanze* t=Schultisch* Q=Bank* h=Stuhl D=Tür
+== HUD
+Raum: Lehrerzimmer
+Mission: Der Eispalast: Sprich mit Frau Zahl und denk dir eine gute Ausrede aus.
+Sterne: 0
+Rucksack: (leer)
+Flags: (keine)
+Aktionstaste: (nichts)
