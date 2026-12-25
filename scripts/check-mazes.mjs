@@ -46,8 +46,11 @@ def.levels.forEach((lv, i) => {
   if (ok) for (const p of perms(rings)) best = Math.min(best, [s, ...p].slice(1).reduce((a, r, k) => a + from.get([s, ...p][k].join()).get(r.join()), 0));
   const secs = (best / SPEED) * 1.25; // ~25% for corners and wiggling
   const ln = lanes(rows);
-  const fine = ok && secs < def.air * 0.85 && secs > def.air * 0.4 && ln.length >= 3;
+  // every open cell must belong to a fully open 2x2 block, so a fish can always be passed
+  const isOpen = (x, y) => rows[y]?.[x] && rows[y][x] !== '#';
+  const wide = rows.every((r, y) => [...r].every((c, x) => c === '#' || [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([ox, oy]) => isOpen(x + ox, y + oy) && isOpen(x + ox + 1, y + oy) && isOpen(x + ox, y + oy + 1) && isOpen(x + ox + 1, y + oy + 1))));
+  const fine = wide && ok && secs < def.air * 0.85 && secs > def.air * 0.4 && ln.length >= 3;
   if (!fine) bad++;
-  console.log(`${fine ? 'OK ' : 'BAD'} level ${i} "${lv.name}": rings ${rings.length}, reachable ${ok}, tour ${best} cells, ~${secs.toFixed(1)}s of ${def.air}s air, ${ln.length} fish lanes, fish ${lv.fish ?? 0}`);
+  console.log(`${fine ? 'OK ' : 'BAD'} level ${i} "${lv.name}": rings ${rings.length}, reachable ${ok}, all paths 2 wide ${wide}, tour ${best} cells, ~${secs.toFixed(1)}s of ${def.air}s air, ${ln.length} fish lanes, fish ${lv.fish ?? 0}`);
 });
 process.exit(bad ? 1 : 0);

@@ -6,6 +6,7 @@ First playable look-and-feel: a small school with two floors, NPCs with dialogue
 - `npm install`, then `npm run dev` (binds all interfaces, port 5173: localhost, LAN and Tailscale). Open on desktop or phone.
 - Dev URL params: `?start=map,x,y[&talk=nodeId]` jump somewhere, `?flags=a,b` and `?items=eisblock:2` preset story state, `?bag` open the backpack, `?nofade` skip the fade (screenshots).
 - `npm run build` type-checks and builds into `dist/`.
+- Testing/debugging as text (ASCII render, high-level actions, `npm test`, `npm run probe`, `npm run gallery`, `?debug`): see `docs/testing.md`.
 
 ## Controls
 - Desktop: arrow keys/WASD walk, Space/Enter talks / advances dialogue.

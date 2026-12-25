@@ -9,3 +9,6 @@
 *.gate.lock*
 node_modules/
 dist/
+
+# test/debug output (docs/testing.md)
+tests/gallery/

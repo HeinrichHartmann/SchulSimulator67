@@ -17,6 +17,8 @@ const RES = Math.min(3, window.devicePixelRatio || 1);
 
 export class SwimScene extends Phaser.Scene {
   private static lastLevel = -1;
+  /** dev/test hook (src/debug.ts): level index for the next dive, consumed once */
+  static nextLevel: number | null = null;
   private def!: Def;
   private rows: string[] = [];
   private cell = 32;
@@ -59,6 +61,7 @@ export class SwimScene extends Phaser.Scene {
     const forced = Number(new URLSearchParams(location.search).get('level'));
     let li = new URLSearchParams(location.search).has('level') ? forced : Math.floor(Math.random() * this.def.levels.length);
     if (li === SwimScene.lastLevel && this.def.levels.length > 1 && !new URLSearchParams(location.search).has('level')) li = (li + 1 + Math.floor(Math.random() * (this.def.levels.length - 1))) % this.def.levels.length;
+    if (SwimScene.nextLevel !== null) { li = SwimScene.nextLevel; SwimScene.nextLevel = null; }
     SwimScene.lastLevel = li;
     const level = this.def.levels[li];
     this.rows = level.rows;

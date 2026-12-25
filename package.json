@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test --test-concurrency=1 tests/",
+    "probe": "node scripts/probe.mjs",
+    "gallery": "node scripts/gallery.mjs",
+    "browser": "node scripts/browser.mjs"
   },
   "dependencies": {
     "phaser": "^4.3.0"
