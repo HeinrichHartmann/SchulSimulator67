@@ -53,6 +53,8 @@ export interface MapDef {
   npcs: NpcDef[];
   things?: ThingDef[];
   site?: SiteDef;
+  /** facing this tile character and pressing the action key starts a minigame */
+  play?: { tile: string; id: string; label: string };
   /** dialogue played when entering the room */
   enter?: TalkRule[];
 }

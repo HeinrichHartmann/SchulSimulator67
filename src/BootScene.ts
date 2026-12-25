@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { makeCharacters, makeItems, makePalace, makeTileset } from './art';
+import { makeCharacters, makeItems, makePalace, makeSwimArt, makeTileset } from './art';
 import { initStory, presetFromUrl, type Story } from './story';
 import type { WorldDef } from './maps';
 
@@ -12,6 +12,7 @@ export class BootScene extends Phaser.Scene {
   preload() {
     this.load.json('world', 'maps/world.json');
     this.load.json('story', 'story/eispalast.json');
+    this.load.json('mini:schwimmen', 'minigames/schwimmen.json');
     this.load.on('filecomplete-json-world', (_key: string, _type: string, data: WorldDef) => {
       for (const id of data.maps) this.load.json(`map:${id}`, `maps/${id}.json`);
     });
@@ -22,6 +23,7 @@ export class BootScene extends Phaser.Scene {
     makeCharacters(this);
     makeItems(this);
     makePalace(this);
+    makeSwimArt(this);
     initStory(this.cache.json.get('story') as Story);
     presetFromUrl();
     const world = this.cache.json.get('world') as WorldDef;

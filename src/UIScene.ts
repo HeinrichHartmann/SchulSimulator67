@@ -25,12 +25,16 @@ export class UIScene extends Phaser.Scene {
   private who = { name: '', look: 'spieler' };
   private choiceObjs: { g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; rect: Phaser.Geom.Rectangle }[] = [];
   private choiceIdx = 0;
+  private pendingPlay: string | null = null;
   private tracker!: Phaser.GameObjects.Text;
   private bag!: Phaser.GameObjects.Graphics;
   private bagBadge!: Phaser.GameObjects.Text;
   private bagObjs: Phaser.GameObjects.GameObject[] = [];
   private bagC = { x: 0, y: 0, r: 0 };
   private hintOn = true;
+  private starText!: Phaser.GameObjects.Text;
+  private starIcon!: Phaser.GameObjects.Image;
+  private stars = 0;
   private roomTag!: Phaser.GameObjects.Text;
   private actCaption!: Phaser.GameObjects.Text;
   private keyPill!: Phaser.GameObjects.Text;
@@ -56,6 +60,10 @@ export class UIScene extends Phaser.Scene {
       .setText(this.touch ? 'Steuerkreuz: laufen   ·   A: Aktion (sprechen, untersuchen, bauen)' : 'Pfeiltasten / WASD: laufen   •   I: Rucksack');
     this.time.delayedCall(14000, () => { this.hintOn = false; this.layout(); });
     this.tracker = txt(13, '#e9f7ff').setBackgroundColor('#23213bdd').setPadding(10, 6, 10, 6).setLineSpacing(3);
+    // star counter: the currency, always visible (like coins in Mario)
+    this.starText = txt(22, '#ffe27a').setFontStyle('bold').setOrigin(1, 0.5)
+      .setBackgroundColor('#23213bdd').setPadding(40, 5, 14, 5);
+    this.starIcon = this.add.image(0, 0, 'items', 'stern').setScale(2);
     this.bag = this.add.graphics();
     this.bagBadge = txt(13, '#ffffff').setFontStyle('bold').setOrigin(0.5).setBackgroundColor('#ea5c4e').setPadding(5, 1, 5, 1);
     this.roomLabel = txt(17, '#fff4d6').setFontStyle('bold').setOrigin(0.5).setAlpha(0);
@@ -82,7 +90,7 @@ export class UIScene extends Phaser.Scene {
     kb.on('keydown-SPACE', () => this.action());
     kb.on('keydown-ENTER', () => this.action());
     kb.on('keydown-E', () => this.action());
-    kb.on('keydown-I', () => (this.mode === 'bag' ? this.closeBag() : this.mode === 'none' && this.openBag()));
+    kb.on('keydown-I', () => (this.mode === 'bag' ? this.closeBag() : this.mode === 'none' && !controls.minigame && this.openBag()));
     kb.on('keydown-ESC', () => this.mode === 'bag' && this.closeBag());
     for (const k of ['UP', 'W']) kb.on(`keydown-${k}`, () => this.moveChoice(-1));
     for (const k of ['DOWN', 'S']) kb.on(`keydown-${k}`, () => this.moveChoice(1));
@@ -107,7 +115,7 @@ export class UIScene extends Phaser.Scene {
         controls.consumedDown = p.downTime;
         return this.action();
       }
-      if (this.inCircle(p, this.bagC)) {
+      if (!controls.minigame && this.inCircle(p, this.bagC)) {
         controls.consumedDown = p.downTime;
         return this.openBag();
       }
@@ -136,7 +144,7 @@ export class UIScene extends Phaser.Scene {
 
     controls.hitsUI = (x, y) =>
       controls.dialogOpen ||
-      this.inCircle({ x, y }, this.bagC) ||
+      (!controls.minigame && this.inCircle({ x, y }, this.bagC)) ||
       (!this.touch && this.keyPill.getBounds().contains(x, y)) ||
       (this.touch && (this.inCircle({ x, y }, this.actC) || this.inCircle({ x, y }, this.padC, 1.3)));
 
@@ -163,15 +171,17 @@ export class UIScene extends Phaser.Scene {
   private layout() {
     const { width, height } = this.scale;
     const u = Math.min(width, height);
-    const quiet = this.mode === 'none';
+    const quiet = this.mode === 'none' && !controls.minigame;
     this.tracker.setWordWrapWidth(Math.min(width - 90, 320)).setPosition(10, 62).setVisible(quiet);
     const hintY = this.touch && height > width ? 62 + this.tracker.height + 30 : this.touch ? height - 26 : height - 76;
     this.hint.setPosition(width / 2, hintY).setVisible(quiet && this.hintOn)
       .setScale(Math.min(1, (width - 12) / this.hint.width));
+    this.starText.setPosition(width - 10, 32);
+    this.starIcon.setPosition(this.starText.x - this.starText.width + 22, 32);
     this.bagC = { x: width - 36, y: 92, r: 26 };
     this.bag.setVisible(quiet);
     this.bagBadge.setPosition(this.bagC.x + 18, this.bagC.y - 18);
-    this.bagBadge.setVisible(quiet && Object.values(state.items).some((n) => n > 0));
+    this.bagBadge.setVisible(quiet && Object.entries(state.items).some(([id, n]) => id !== 'stern' && n > 0));
     this.drawBag();
     const label = this.roomLabel;
     label.setScale(Math.min(1, (width - 76) / Math.max(1, label.width)));
@@ -260,6 +270,7 @@ export class UIScene extends Phaser.Scene {
     this.boxName.setText(who.name);
     this.portrait.setFrame(`${who.look ?? 'spieler'}-down-0`);
     applyEffects(node);
+    if (node.play) this.pendingPlay = node.play;
     this.lines = [...node.lines];
     this.nextLine();
   }
@@ -288,6 +299,9 @@ export class UIScene extends Phaser.Scene {
     this.mode = 'none';
     controls.dialogOpen = false;
     this.showBox(false);
+    const play = this.pendingPlay;
+    this.pendingPlay = null;
+    if (play) this.game.events.emit(EV.play, play);
   }
 
   private makeChoices(choices: Choice[]) {
@@ -315,6 +329,7 @@ export class UIScene extends Phaser.Scene {
     if (!choice) return;
     this.clearChoices();
     applyEffects(choice);
+    if (choice.play) this.pendingPlay = choice.play;
     if (choice.next) this.showNode(getNode(choice.next));
     else this.closeDialog();
   }
@@ -364,7 +379,13 @@ export class UIScene extends Phaser.Scene {
   private refreshHud() {
     const m = missionStatus();
     this.tracker.setText(`${m.done ? '★' : '❄'} ${m.title}\n${m.text}`);
-    const total = Object.values(state.items).reduce((a, b) => a + b, 0);
+    const stars = state.items.stern ?? 0;
+    this.starText.setText(String(stars));
+    if (stars > this.stars) {
+      this.tweens.add({ targets: [this.starText, this.starIcon], scale: '*=1.25', duration: 140, yoyo: true, repeat: 1 });
+    }
+    this.stars = stars;
+    const total = Object.entries(state.items).reduce((a, [id, n]) => a + (id === 'stern' ? 0 : n), 0);
     this.bagBadge.setText(String(total));
     this.layout();
   }
@@ -390,7 +411,7 @@ export class UIScene extends Phaser.Scene {
     this.padPointer = null;
     this.layout();
     const { width, height } = this.scale;
-    const items = Object.entries(state.items).filter(([, n]) => n > 0);
+    const items = Object.entries(state.items).filter(([id, n]) => n > 0 && id !== 'stern');
     const w = Math.min(width - 24, 420), rowH = 62;
     const h = 108 + Math.max(1, items.length) * rowH;
     const x = (width - w) / 2, y = Math.max(8, (height - h) / 2);

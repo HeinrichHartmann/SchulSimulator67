@@ -3,7 +3,7 @@
   "name": "Erdgeschoss – Eingangshalle",
   "floor": ",",
   "rows": [
-    "######D##D###D##D##TT###",
+    "###D##D##D###D##D##TT###",
     "#P,,,,,,,,,,,,,,,,,,,,P#",
     "#,,,,,,,,,,,,,,,,,,,,,,#",
     "#X,,,,,,,,,,,,,,,,,,,,X#",
@@ -76,6 +76,14 @@
       "to": "eg_direktion",
       "tx": 6,
       "ty": 7,
+      "face": "up"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "to": "schwimmbad",
+      "tx": 11,
+      "ty": 12,
       "face": "up"
     }
   ],

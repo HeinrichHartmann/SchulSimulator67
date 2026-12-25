@@ -12,6 +12,8 @@ export const controls = {
   consumedDown: -1,
   /** set once the UI scene exists (events sent earlier would be lost) */
   uiReady: false,
+  /** True while a minigame scene runs on top of the (paused) world. */
+  minigame: false,
 };
 
 // Game-wide event names (on game.events).
@@ -21,4 +23,6 @@ export const EV = {
   target: 'target', // world -> UI: label of what the action key would do now (or null)
   ready: 'ui-ready', // UI -> world: UI scene is up
   room: 'room', // world -> UI: room display name
+  play: 'play', // UI -> world: start a minigame by id (after a dialogue with a `play` effect)
+  miniDone: 'mini-done', // minigame -> world: { id, score 0..3, finished }
 };

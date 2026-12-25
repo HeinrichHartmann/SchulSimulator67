@@ -91,11 +91,17 @@ export class WorldScene extends Phaser.Scene {
     });
 
     const onAction = () => this.interact();
+    const onPlay = (id: string) => this.startMinigame(id);
+    const onDone = (r: { id: string; score: number; finished: boolean }) => this.endMinigame(r);
+    this.game.events.on(EV.play, onPlay);
+    this.game.events.on(EV.miniDone, onDone);
     const onResize = () => this.layoutCamera();
     this.game.events.on(EV.action, onAction);
     this.scale.on('resize', onResize);
     this.events.once('shutdown', () => {
       this.game.events.off(EV.action, onAction);
+      this.game.events.off(EV.play, onPlay);
+      this.game.events.off(EV.miniDone, onDone);
       this.scale.off('resize', onResize);
     });
 
@@ -111,6 +117,8 @@ export class WorldScene extends Phaser.Scene {
       this.game.events.emit(EV.room, def.name);
       const node = data.talk ?? pickNode(def.enter);
       if (node) this.say(node, { name: 'Du', look: 'spieler' });
+      const play = new URLSearchParams(location.search).get('play'); // dev: ?play=schwimmen opens the minigame directly
+      if (play) this.startMinigame(play);
     };
     // wait for the UI scene on the very first start, otherwise these events would be lost
     if (controls.uiReady) this.time.delayedCall(30, announce);
@@ -246,6 +254,8 @@ export class WorldScene extends Phaser.Scene {
     if (this.npcs.some((n) => n.def.x === fx && n.def.y === fy)) return { label: 'Sprechen', x: fx, y: fy };
     const thing = this.map.def.things?.find((t) => t.x === fx && t.y === fy);
     if (thing && pickNode(thing.talk)) return { label: 'Untersuchen', x: fx, y: fy };
+    const play = this.map.def.play;
+    if (play && this.map.def.rows[fy]?.[fx] === play.tile) return { label: play.label, x: fx, y: fy };
     if (this.inSite(fx, fy)) return palaceStage() < 3 ? { label: 'Bauen', x: fx, y: fy } : null;
     if (getStory().flavor[this.map.def.rows[fy]?.[fx] ?? '']) return { label: 'Untersuchen', x: fx, y: fy };
     return null;
@@ -261,9 +271,28 @@ export class WorldScene extends Phaser.Scene {
     this.game.events.emit(EV.target, t?.label ?? null);
   }
 
+  /** Open a minigame scene on top of this (paused) world. */
+  private startMinigame(id: string) {
+    if (controls.minigame) return;
+    controls.minigame = true;
+    controls.padDir = null;
+    this.walkPointer = null;
+    this.game.events.emit(EV.target, null);
+    this.targetKey = '-';
+    this.scene.launch('swim', { id });
+    this.scene.pause();
+  }
+
+  private endMinigame(r: { id: string; score: number; finished: boolean }) {
+    controls.minigame = false;
+    this.scene.resume();
+    const node = `play_${r.id}_${r.score}`;
+    if (r.finished && getStory().nodes[node]) this.say(node, { name: 'Du', look: 'spieler' });
+  }
+
   /** Talk to the NPC, examine the thing, or build on the site we are facing. */
   private interact() {
-    if (this.moving || this.leaving || controls.dialogOpen) return;
+    if (controls.minigame || this.moving || this.leaving || controls.dialogOpen) return;
     const [dx, dy] = DELTA[this.face];
     const fx = this.tx + dx, fy = this.ty + dy;
     const me: Who = { name: 'Du', look: 'spieler' };
@@ -278,6 +307,8 @@ export class WorldScene extends Phaser.Scene {
     const thing = this.map.def.things?.find((t) => t.x === fx && t.y === fy);
     const thingNode = thing && this.rules(thing.talk);
     if (thingNode) return this.say(thingNode, me);
+    const play = this.map.def.play;
+    if (play && this.map.def.rows[fy]?.[fx] === play.tile) return this.startMinigame(play.id);
     if (this.inSite(fx, fy)) {
       const stage = palaceStage();
       if (stage >= 3) return;

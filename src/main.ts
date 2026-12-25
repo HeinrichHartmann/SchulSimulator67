@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import { BootScene } from './BootScene';
 import { WorldScene } from './WorldScene';
 import { UIScene } from './UIScene';
+import { SwimScene } from './SwimScene';
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#1a1424',
@@ -15,5 +16,7 @@ new Phaser.Game({
     height: window.innerHeight,
   },
   input: { activePointers: 3 }, // D-pad + action button at the same time
-  scene: [BootScene, WorldScene, UIScene],
+  scene: [BootScene, WorldScene, SwimScene, UIScene],
 });
+
+if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game; // dev: for debugging in the console

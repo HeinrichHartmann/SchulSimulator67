@@ -1,6 +1,6 @@
 # Minispiele
 
-Status: Konzept, noch nicht gebaut und noch nicht ausspezifiziert. Entstanden aus den Ideen der Kinder (`docs/ideas-kinder.md`).
+Status: Schwimmen ist als erste Version gebaut (`src/SwimScene.ts`, Daten in `public/minigames/schwimmen.json`, Pfad-Check mit `node scripts/check-mazes.mjs`), Malen ist noch Konzept. Entstanden aus den Ideen der Kinder (`docs/ideas-kinder.md`).
 
 ## Idee
 Jeder Ort in der Schule hat eine eigene Tätigkeit als Minispiel: Schwimmbad, Kunstraum, Mathe, Sportplatz, Schulgarten und so weiter. Man kann sie jederzeit spielen, auch ohne Mission, und Missionen können sie als Schritt benutzen ("Hol 5 Ringe"). Das passt zu den Free-Play-Aktivitäten im Grundkonzept (`docs/concept.md`) und zum endlosen Spiel.
@@ -43,3 +43,9 @@ Jeder Ort in der Schule hat eine eigene Tätigkeit als Minispiel: Schwimmbad, Ku
 1. Gemeinsames Gerüst plus Schwimmen als erste Probe, ob die Schnittstelle trägt.
 2. Malen.
 3. Weitere Minispiele erst, wenn die ersten zwei laufen.
+
+## Stand Schwimmen (erste Version)
+- Start: im Schwimmbad (Eingangshalle, linke Tür) am Rand des großen Beckens die Aktionstaste drücken ("Springen"). Die Karte hat zusätzlich Duschen und ein Planschbecken.
+- 15 Sekunden Luft, drei Ringe, vier handgeschriebene Becken (zufällig, nie zweimal dasselbe hintereinander). Die Fische starten zufällig auf freien Bahnen (mindestens 5 Felder lang).
+- Ergebnis: ein Stern pro Ring, Anzeige als immer sichtbarer Zähler oben rechts (Währung), nicht im Rucksack.
+- Bewusst offen: Sterne bei Wiederholung (bisher unbegrenzt, Preise später hoch ansetzen), zufällig erzeugte Becken.

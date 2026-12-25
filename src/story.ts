@@ -8,6 +8,8 @@ export interface Effects {
   set?: string[];
   give?: Record<string, number>;
   take?: Record<string, number>;
+  /** minigame to start once the dialogue is closed (see docs/minispiele.md) */
+  play?: string;
 }
 
 export interface Who { name: string; look?: string }

@@ -275,6 +275,22 @@ export const TILES: TileDef[] = [
   } },
 
   // ---- ice palace ----
+  { ch: 'w', name: 'Wasser', solid: true, kind: 'ground', draw: (c) => {
+    r(c, 0, 0, 16, 16, '#4fb4e6');
+    for (const [x, y] of [[1, 3], [9, 1], [5, 8], [11, 12], [2, 13]]) { r(c, x, y, 5, 1, '#8fd8f4'); r(c, x + 2, y + 1, 4, 1, '#3a9fd4'); }
+    r(c, 0, 15, 16, 1, '#3a9fd4');
+  } },
+  { ch: 'q', name: 'Planschbecken', solid: true, kind: 'ground', draw: (c) => {
+    r(c, 0, 0, 16, 16, '#7fe0e8');
+    for (const [x, y] of [[2, 3], [9, 2], [5, 9], [11, 12]]) { r(c, x, y, 4, 1, '#c5f6f8'); r(c, x + 1, y + 1, 3, 1, '#5cc8d6'); }
+    r(c, 0, 15, 16, 1, '#5cc8d6');
+  } },
+  { ch: 'U', name: 'Dusche', solid: true, kind: 'object', draw: (c) => {
+    r(c, 7, 0, 2, 5, C.metalD); r(c, 7, 0, 1, 5, C.metalL);
+    r(c, 3, 4, 10, 3, C.metal); r(c, 3, 4, 10, 1, C.metalL); r(c, 3, 6, 10, 1, C.metalD);
+    for (const [x, y] of [[4, 8], [7, 10], [10, 8], [5, 12], [9, 13], [12, 11]]) r(c, x, y, 1, 2, '#8fd8f4');
+    r(c, 2, 14, 12, 1, '#bfeaf7');
+  } },
   { ch: 'i', name: 'Eisboden', solid: false, kind: 'ground', draw: (c) => {
     r(c, 0, 0, 16, 16, '#d7f4fc');
     r(c, 0, 0, 16, 1, '#ffffff'); r(c, 0, 8, 16, 1, '#c3ebf6');
@@ -353,6 +369,7 @@ export const LOOKS: Record<string, Look> = {
   kind1: { skin: '#8d5a3b', hair: '#1f1a18', shirt: C.yellow, pants: '#2f6b3a', long: true },
   kind2: { skin: '#f6d2b0', hair: '#e8c560', shirt: C.leaf, pants: '#5a4a8a' },
   schneemann: { skin: '#f6fcff', hair: '#bfe3f2', shirt: '#e0524a', pants: '#e3f4fb', bald: true },
+  bademeister: { skin: '#f0c49b', hair: '#d9a441', shirt: '#ff8a3c', pants: '#2f6fb4' },
   bibliothekarin: { skin: '#c98d62', hair: '#ececec', shirt: '#b04a6a', pants: '#3b3b4f', long: true, glasses: true },
 };
 
@@ -447,7 +464,7 @@ export function makeCharacters(scene: Phaser.Scene) {
 /** Item icons, one 16x16 frame per item id (see story JSON `items`). */
 export function makeItems(scene: Phaser.Scene) {
   if (scene.textures.exists('items')) return;
-  const ids = ['eisblock'];
+  const ids = ['eisblock', 'stern'];
   const tex = scene.textures.createCanvas('items', TILE * ids.length, TILE)!;
   const c = tex.getContext();
   ids.forEach((id, i) => {
@@ -462,6 +479,24 @@ export function makeItems(scene: Phaser.Scene) {
       r(c, 10, 8, 3, 5, '#6fb7da');
       r(c, 6, 8, 2, 2, '#ffffff');
       r(c, 11, 1, 1, 3, '#ffffff'); r(c, 10, 2, 3, 1, '#ffffff');
+    }
+    if (id === 'stern') {
+      pixels(c, [
+        '......oo......',
+        '......oo......',
+        '.....oyyo.....',
+        '.....oyyo.....',
+        'oooooyyyyooooo',
+        '.oyyyyyyyyyyo.',
+        '..oyyyyyyyyo..',
+        '...oyyyyyyo...',
+        '...oyyyyyyo...',
+        '..oyyyooyyyo..',
+        '..oyyo..oyyo..',
+        '.ooyo....oyoo.',
+        '.oo........oo.',
+      ], { o: '#b9731e', y: '#ffd84a' }, 1, 1);
+      r(c, 6, 5, 2, 1, '#fff3a8');
     }
     c.restore();
     tex.add(id, 0, i * TILE, 0, TILE, TILE);
@@ -543,4 +578,36 @@ export function makePalace(scene: Phaser.Scene) {
     }
     tex.refresh();
   }
+}
+
+// ---------------- minigame art ----------------
+
+/** Textures for the swimming minigame: 'fisch' (faces right), 'ring' (swim ring). */
+export function makeSwimArt(scene: Phaser.Scene) {
+  if (scene.textures.exists('fisch')) return;
+  const f = scene.textures.createCanvas('fisch', 16, 16)!;
+  const fc = f.getContext();
+  pixels(fc, [
+    '..........',
+    '....ooo...',
+    '.f.ooooo..',
+    'fffoooooo.',
+    'fffoooowo.',
+    '.f.ooooooo',
+    '...ooooo..',
+    '....lll...',
+  ], { o: '#f2873c', l: '#ffc27a', f: '#d65a2a', w: '#ffffff' }, 3, 4);
+  r(fc, 10, 8, 1, 1, '#2b2135');
+  r(fc, 7, 6, 2, 1, '#ffb066');
+  f.refresh();
+
+  const t = scene.textures.createCanvas('ring', 16, 16)!;
+  const c = t.getContext();
+  c.lineWidth = 3;
+  c.strokeStyle = '#2b2135'; c.beginPath(); c.arc(8, 8, 5.5, 0, Math.PI * 2); c.stroke();
+  c.lineWidth = 2;
+  c.strokeStyle = '#ff6b4a'; c.beginPath(); c.arc(8, 8, 5.5, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = '#ffffff'; c.beginPath(); c.arc(8, 8, 5.5, 0.3, 1.2); c.stroke();
+  c.beginPath(); c.arc(8, 8, 5.5, Math.PI + 0.3, Math.PI + 1.2); c.stroke();
+  t.refresh();
 }
