@@ -94,3 +94,5 @@ Swim view: `#` rock, `.` water, `@` diver, `R` ring, `f` fish; plus level name, 
 Add `test(...)` blocks to `tests/game.test.mjs` (one shared browser session; `s.setup()`,
 `s.run()`, `s.info()`, `s.describe()`), or a new `tests/*.test.mjs` file with its own `Session`.
 Static data checks that need no browser can read `public/` directly.
+
+- Gallery view: `npm run gallery:view` serves `tests/gallery` on port 5174 (all interfaces).
