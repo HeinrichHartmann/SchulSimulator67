@@ -1,11 +1,11 @@
 {
   "config": {
-    "startMs": 700,
-    "schrittMs": 200,
-    "schutzMs": 800,
-    "ankunftMinMs": 1000,
-    "ankunftMaxMs": 6000,
-    "aufgebenMs": 4000,
+    "startMs": 900,
+    "schrittMs": 520,
+    "schutzMs": 1000,
+    "ankunftMinMs": 1300,
+    "ankunftMaxMs": 7800,
+    "aufgebenMs": 5200,
     "rufMs": 2500,
     "entwischtMs": 2500
   },
