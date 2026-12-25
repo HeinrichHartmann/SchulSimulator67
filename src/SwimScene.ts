@@ -9,8 +9,8 @@ interface Def { air: number; levels: { name: string; rows: string[]; fish?: numb
 interface Fish { img: Phaser.GameObjects.Image; x: number; y: number; dx: number; dy: number }
 interface Ring { img: Phaser.GameObjects.Image; x: number; y: number; got: boolean }
 
-const SPEED = 4.2; // cells per second
-const FISH_SPEED = 1.7;
+const SPEED = 3.2; // cells per second
+const FISH_SPEED = 1.3;
 const HALF = 0.3; // player half size in cells
 const FONT = 'system-ui, sans-serif';
 const RES = Math.min(3, window.devicePixelRatio || 1);

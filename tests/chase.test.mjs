@@ -194,7 +194,7 @@ describe('chase: Frau Zahl', () => {
   test('she follows into a room, and running back to her waiting place continues the chase', async () => {
     await chasedInHall({ x: 9, y: 1, face: 'up' }, 9, 3);
     await s.run('step up');
-    await s.run('chase-tick 1000');
+    await s.run('chase-tick 1300');
     let i = await s.info();
     assert.equal(i.map, 'eg_sekretariat');
     assert.equal(i.chase.phase, 'following');
@@ -220,7 +220,7 @@ describe('chase: Frau Zahl', () => {
     await chasedInHall({ x: 20, y: 1, face: 'up' }, 20, 4);
     await s.run('step up');
     await s.run('step up 3');
-    await s.run('chase-tick 1000');
+    await s.run('chase-tick 1300');
     const { map, chase } = await s.info();
     assert.equal(map, 'og_flur');
     assert.deepEqual([chase.phase, chase.chaser.x, chase.chaser.y], ['following', 20, 6]);
@@ -260,7 +260,7 @@ describe('chase: Frau Zahl', () => {
       await s.run('chase-place 11 5');
       await s.run('step down');
       await s.run('goto schulhof 12 17 up');
-      await s.run('chase-tick 1000');
+      await s.run('chase-tick 1300');
       await s.run('step up');
       return s.info();
     };

@@ -2,7 +2,7 @@
 // Prints per level: reachability, shortest tour (start -> all rings), estimated seconds, free swim lanes for fish.
 import { readFileSync } from 'node:fs';
 
-const SPEED = 4.2; // keep in sync with src/SwimScene.ts
+const SPEED = 3.2; // keep in sync with src/SwimScene.ts
 const def = JSON.parse(readFileSync(new URL('../public/minigames/schwimmen.json', import.meta.url)));
 
 const bfs = (rows, s) => {

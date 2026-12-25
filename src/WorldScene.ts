@@ -6,7 +6,7 @@ import { controls, EV } from './controls';
 import { decorate } from './scenery';
 import { applyEffects, getNode, getStory, holds, onStateChange, palaceStage, pickNode, state, type DialogNode, type TalkRule, type Who } from './story';
 
-const STEP_MS = 150; // time to walk one tile
+const STEP_MS = 195; // time to walk one tile
 const MAX_TICK_MS = 100; // a background tab must not make the chaser jump
 const DELTA: Record<Dir, [number, number]> = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 

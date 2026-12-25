@@ -174,7 +174,7 @@ describe('chase rules', () => {
     assert.equal(start(1, 1), c);
   });
 
-  test('delivered values: she is slower than the player (150 ms per tile)', () => {
-    assert.ok(real.config.schrittMs > 150);
+  test('delivered values: she is slower than the player (195 ms per tile)', () => {
+    assert.ok(real.config.schrittMs > 195);
   });
 });
