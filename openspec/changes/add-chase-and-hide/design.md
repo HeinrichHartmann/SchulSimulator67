@@ -147,10 +147,16 @@ Proposed spots, checked against the current maps (solid object, free neighbour, 
 - `describe()` draws the chaser as `&` and hiding places as `^` (neither is a tile char) and adds a chase line to the HUD. `info()` gets a `chase` object.
 - `setup` and teleports to another map clear the chase and unfreeze it. A `goto` within the same map keeps it.
 
+### 12. Decided while building phase 1
+
+- **Permission counts for one exit** (owner's decision). The mission flag `erlaubnis` is never removed. A separate flag `darf_raus` is set by Frau Zahl's dialogue nodes and used up by every walk through the classroom door (`ausloeser.verbraucht`). The trigger checks `darf_raus`.
+- **Sneaking out counts for Mission 1.** An escape sets `rausgeschlichen`; mission step 1 needs one of `erlaubnis` and `rausgeschlichen`. Otherwise the tracker would stay on step 1 forever.
+- **`startMs` is 700**, counted in the hall. With the door fade this is about one second after the call.
+- The opening call is one text (`ruf`); HUD texts are data too (`anzeige`). The `rufe` lists in decision 7 follow with phases 2 and 3.
+
 ## Risks / Trade-offs
 
 - [The chase makes the opening of Mission 1 harder for small children] → capture costs only seconds, the speech tells them to ask, and all timings are data.
-- [After getting permission once, `erlaubnis` stays set and this chase never starts again] → accepted for the first experiment; see Open Questions.
 - [Simple movement can leave her stuck behind furniture] → intended. She keeps trying as the player moves.
 - [30 seconds of waiting may bore] → wandering, bubbles and a visible countdown; tunable.
 - [Touch steering may feel imprecise while fleeing] → checked on a real phone at the end of phase 1, before building further.
@@ -160,6 +166,5 @@ Proposed spots, checked against the current maps (solid object, free neighbour, 
 
 None of these change the specs or tasks:
 
-- Should `erlaubnis` expire, for example on returning to class, so the chase can be replayed after Mission 1?
 - Are the starting values right? To be decided by playing with the children.
 - Is the wording of the speech and bubbles right?

@@ -1,6 +1,16 @@
 # Verfolgung und Verstecken
 
-Status: Konzept, noch nicht gebaut. Entstanden aus den Ideen der Kinder (`docs/ideas-kinder.md`). Die Regeln sind bewusst einfach und werden später verfeinert.
+Status: **Phase 1 ist als Prototyp spielbar** (Frau Zahl jagt in der Eingangshalle). Raumwechsel, Verstecken und Verkleiden sind noch Konzept. Entstanden aus den Ideen der Kinder (`docs/ideas-kinder.md`). Die Regeln sind bewusst einfach und werden später verfeinert.
+
+## Stand Phase 1
+- **Auslöser:** nur die Tür vom Klassenzimmer Mathe, wenn man nicht gefragt hat. Verlässt man die Halle, ist man entwischt. Geht man zurück in die Klasse, endet die Jagd friedlich.
+- **Werte und Texte** stehen in `public/story/verfolgung.json` (nach dem Ändern die Seite neu laden):
+  - `startMs`: Zeit in der Halle, bis Frau Zahl erscheint (dazu kommt etwa 0,25 s für die Blende an der Tür).
+  - `schrittMs`: ihre Zeit pro Feld. Kleiner ist schneller; der Spieler braucht 150.
+  - `schutzMs`: so lange nach dem Erscheinen kann sie niemanden fangen.
+  - `rufMs`, `entwischtMs`: wie lange der Ruf und "Entwischt!" zu sehen sind.
+- **Erlaubnis:** Der Missions-Flag `erlaubnis` bleibt für immer gesetzt. Rausgehen darf man mit dem eigenen Flag `darf_raus`: Frau Zahl setzt ihn beim Fragen, und jeder Gang durch die Tür verbraucht ihn (`ausloeser.verbraucht`). Nach jeder Rückkehr muss man also neu fragen, sonst beginnt die Jagd wieder.
+- **Mission 1:** Wer ohne Erlaubnis entwischt, bekommt `rausgeschlichen`. Der erste Schritt gilt mit `erlaubnis` oder `rausgeschlichen` als geschafft.
 
 ## Idee
 Wer etwas Verbotenes tut, wird verfolgt. Beispiele: den Klassenraum ohne Abmeldung verlassen (Lehrerin verfolgt), Jungs oder Mädchen auf dem Schulhof ärgern (Kinder verfolgen). Später kann die Polizei dieselbe Mechanik nutzen. Die Jagd ist spannend und lustig, aber nie gruselig, und es gibt keine harte Strafe.

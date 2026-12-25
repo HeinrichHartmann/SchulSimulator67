@@ -6,15 +6,17 @@ Each group ends in a playable state. Browser tests need `npm run dev` running.
 
 In this phase leaving the Eingangshalle simply ends the chase.
 
-- [ ] 1.1 Add `public/story/verfolgung.json` (design 7 and 10), load it in `src/BootScene.ts` and merge its nodes into the story; verify `npm run build` and the "every dialogue node" test pass, extended to cover the nodes named in the new file
-- [ ] 1.2 Add `src/chase.ts` with state, `startChase`, `tick` for arriving and stepping, and `endChase`, using only type imports; verify `tests/chase.unit.test.mjs` covers start delay, free path, detour, standing still and never entering solid tiles
-- [ ] 1.3 Add capture (chaser steps onto the player and the reverse) and grace time to `src/chase.ts`; verify unit tests cover both directions and no capture during grace time
-- [ ] 1.4 Trigger the chase in `WorldScene.checkExit`, tick it in `update` with capped delta, and clear stale chases in `create`; verify browser tests show a chase without `erlaubnis`, none with it, and no progress while the backpack is open
-- [ ] 1.5 Draw the chaser with walking animation, orange ring and floating bubbles, and hide her NPC in the classroom during the chase; verify with a probe screenshot in `eg_flur`
-- [ ] 1.6 Add chase support to `src/debug.ts` (design 11: commands, `&` in `describe()`, `info().chase`, reset in `setup`) and document it in `docs/testing.md`; verify two identical frozen `chase-tick` runs give the same `info().chase`
-- [ ] 1.7 Add `EV.chase` and the HUD display with meter in place of the mission tracker; verify a browser test for text and disappearance, and screenshots at desktop and portrait phone size without overlaps
-- [ ] 1.8 Add the capture sequence: speech, fade to black, back in the classroom; verify a browser test that flags, items and stars are unchanged and Frau Zahl can be spoken to
-- [ ] 1.9 End the chase peacefully on returning to the classroom, and end it with "Entwischt!" when leaving the hall to another room; verify browser tests for both exits
+Note on 1.5: hiding her NPC in the classroom is not needed yet, because entering the classroom always ends the chase. Do it with 2.3.
+
+- [x] 1.1 Add `public/story/verfolgung.json` (design 7 and 10), load it in `src/BootScene.ts` and merge its nodes into the story; verify `npm run build` and the "every dialogue node" test pass, extended to cover the nodes named in the new file
+- [x] 1.2 Add `src/chase.ts` with state, `startChase`, `tick` for arriving and stepping, and `endChase`, using only type imports; verify `tests/chase.unit.test.mjs` covers start delay, free path, detour, standing still and never entering solid tiles
+- [x] 1.3 Add capture (chaser steps onto the player and the reverse) and grace time to `src/chase.ts`; verify unit tests cover both directions and no capture during grace time
+- [x] 1.4 Trigger the chase in `WorldScene.checkExit`, tick it in `update` with capped delta, and clear stale chases in `create`; verify browser tests show a chase without `erlaubnis`, none with it, and no progress while the backpack is open
+- [x] 1.5 Draw the chaser with walking animation, orange ring and floating bubbles, and hide her NPC in the classroom during the chase; verify with a probe screenshot in `eg_flur`
+- [x] 1.6 Add chase support to `src/debug.ts` (design 11: commands, `&` in `describe()`, `info().chase`, reset in `setup`) and document it in `docs/testing.md`; verify two identical frozen `chase-tick` runs give the same `info().chase`
+- [x] 1.7 Add `EV.chase` and the HUD display with meter in place of the mission tracker; verify a browser test for text and disappearance, and screenshots at desktop and portrait phone size without overlaps
+- [x] 1.8 Add the capture sequence: speech, fade to black, back in the classroom; verify a browser test that flags, items and stars are unchanged and Frau Zahl can be spoken to
+- [x] 1.9 End the chase peacefully on returning to the classroom, and end it with "Entwischt!" when leaving the hall to another room; verify browser tests for both exits
 - [ ] 1.10 Update `docs/prototype-notes.md` (file layout, data format) and the status in `docs/verfolgung.md`; verify the described fields match `verfolgung.json`
 - [ ] 1.11 Play phase 1 on desktop and on a real phone with D-pad and tap-to-walk, tune the values in `verfolgung.json`; verify escaping is possible, standing still gets caught, a held direction keeps working through the door, and `npm test` passes
 

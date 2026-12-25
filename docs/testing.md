@@ -59,6 +59,11 @@ manifest, an array of commands, or `{ "setup": {manifest}, "steps": ["interact",
 | `wait ms` | Real time (the game loop runs at normal speed; there is no virtual time). |
 | `bag` | Toggle the backpack. |
 | `flag name`, `give item [n]` | Change story state. |
+| `chase-start [id]` | Start a chase in the current room, as if the player had just come through the classroom door (default `zahl_klasse`; use it in `eg_flur`). |
+| `chase-stop` | End the chase silently and unfreeze. `setup` and `goto` to another map do the same. |
+| `chase-freeze [on\|off]` | Frozen: real time no longer advances the chase, only `chase-tick` does. The player can still walk. |
+| `chase-tick ms` | Advance the chase in fixed 50 ms steps (deterministic when frozen). |
+| `chase-place x y` | Put the chaser on a tile, following and without grace time. |
 | `swim-start [level]` | Open the swim minigame (optionally a fixed level index). |
 | `swim-go` | Skip the "Tief Luft holen!" countdown. |
 | `swim-rings [n]` | Teleport the diver onto the next n rings (default all); the game collects them. |
@@ -68,7 +73,7 @@ manifest, an array of commands, or `{ "setup": {manifest}, "steps": ["interact",
 | `describe` / `info` | ASCII state / structured JSON state. |
 
 Other functions: `__game.info()` (map, x, y, face, flags, items, stars, mission, target, palace,
-dialog {speaker, line, choices, more}, swim {phase, air, rings, total, level, banner}),
+dialog {speaker, line, choices, more}, chase {phase, chaser, waitMs, ...}, chaseHud {text, level}, swim {phase, air, rings, total, level, banner}),
 `tile(map,x,y)`, `maps()`, `mapDef(id)`, `nodes()`, `node(id)`, `waitFor(fn)`, `swimLevel(n)`.
 
 ## ASCII legend
@@ -79,6 +84,7 @@ used, `*` = solid), with overlays and column/row rulers:
 | Char | Meaning |
 |---|---|
 | `@` | Player (position and facing in the legend) |
+| `&` | Chaser (position and facing in the legend) |
 | `1`..`9`, `0` | NPCs, numbered in map order (name, look, current talk node in the legend) |
 | `?` | Examinable thing (current talk node) |
 | `>` / `x` | Exit, open / closed by its condition (target map and tile in the legend) |
