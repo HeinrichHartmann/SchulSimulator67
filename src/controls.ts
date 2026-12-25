@@ -2,6 +2,8 @@ import type { Dir } from './art';
 
 // Shared state between the UI scene (touch controls, dialogue) and the world scene.
 export const controls = {
+  /** Time to walk one tile; the dev menu changes it (game speed). */
+  stepMs: 195,
   /** Direction currently held on the on-screen D-pad. */
   padDir: null as Dir | null,
   /** True while a dialogue box is open (world freezes the player). */

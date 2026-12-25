@@ -26,6 +26,7 @@ First playable look-and-feel: a small school with two floors, NPCs with dialogue
 - `src/chase.ts`: chase rules and state, without Phaser (it survives room changes). `public/story/verfolgung.json`: its values, texts and dialogue nodes; the fields are explained in `docs/verfolgung.md` and typed in `chase.ts`.
 - `src/maps.ts`: map data types and conversion of ASCII rows into tile layers plus a collision grid.
 - `src/controls.ts`: small shared state/events between the two scenes.
+- `src/devmenu.ts`: tuning panel (F2 or `?dev`): game and chase speed in ticks (1/60 s) per tile. Changes last for the browser tab.
 - `public/maps/world.json`: start position and list of maps. `public/maps/<id>.json`: one file per room.
 
 ## Map format

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { makeCharacters, makeItems, makePalace, makeSwimArt, makeTileset } from './art';
 import { initStory, presetFromUrl, type Story } from './story';
 import { initChases, type ChaseData } from './chase';
+import { initDevMenu } from './devmenu';
 import type { WorldDef } from './maps';
 
 const versioned = (path: string) => `${path}?v=${__DATA_VERSION__}`;
@@ -36,6 +37,7 @@ export class BootScene extends Phaser.Scene {
     }
     initStory(story);
     initChases(chases);
+    initDevMenu();
     presetFromUrl();
     const world = this.cache.json.get('world') as WorldDef;
     // dev: ?start=map,x,y[&talk=nodeId] jumps somewhere; ?flags=..&items=..&nofade

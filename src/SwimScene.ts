@@ -263,7 +263,8 @@ export class SwimScene extends Phaser.Scene {
   }
 
   update(_t: number, delta: number) {
-    const dt = Math.min(delta, 50) / 1000;
+    // the game speed from the dev menu also speeds up or slows down swimming
+    const dt = (Math.min(delta, 50) / 1000) * (195 / controls.stepMs);
     const time = this.time.now;
     if (this.phase === 'play') {
       const v = this.input2();
